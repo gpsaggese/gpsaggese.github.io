@@ -5,12 +5,15 @@ The figures of Section VII read the CSV files next to this script, from the full
 runs (`RUN_FULL_SIMS = True`) of the model `pong`:
 
 - `variable_sensitivity_sweeps.csv`: written by notebook 05
-- `variable_sensitivity_middle_loss.csv`: the table of Cell 1.5 of notebook 05
-  with the speeds of the server, which the notebook shows and does not write
+- `variable_sensitivity_middle_loss.csv`: written by notebook 05, the table of its
+  Cell 1.5 with the speeds of the server
+- `variable_sensitivity_error_sweep.csv`: written by notebook 05, the table of its
+  Cell 1.6 with the factors of the error
 - `speed_vs_accuracy_best_speed.csv`: written by notebook 07
 
 `variable_sensitivity_serve_depth.csv` is the only one of the older model
-`serve_landing`: only the older `paper.md` uses its figure.
+`serve_landing`: only the older `paper.md` uses its figure, and notebook 05 no
+longer writes it here.
 
 Run with:
 > python3 figures/make_figures.py
@@ -302,6 +305,69 @@ fig.savefig("figures/variable_sensitivity_middle_loss.png", dpi=300)
 plt.close(fig)
 
 # #############################################################################
+# Figure: Loss of the middle and best target against the error (Section VII-A).
+# #############################################################################
+
+# The range and the median over the 9 deuce serves and the 2 seeds.
+errors = np.genfromtxt(
+    "figures/variable_sensitivity_error_sweep.csv",
+    delimiter=",",
+    names=True,
+    dtype=None,
+    encoding="utf-8",
+)
+# Targets at any depth.
+errors = errors[errors["min_depth_m"] == 0.0]
+# Each panel: what it shows, its label, and its sports.
+panels = [
+    ("loss_points", "Loss of the middle (points)", sports),
+    (
+        "off_center_m",
+        "Best pickleball target,\nfrom the center line (m)",
+        sports[1:],
+    ),
+]
+
+fig, axes = plt.subplots(1, 2, figsize=(5.2, 2.1))
+for ax, (column, label, panel_sports) in zip(axes, panels):
+    for sport, color, marker in panel_sports:
+        rows = errors[errors["sport"] == sport]
+        rows = rows[np.argsort(rows["factor"])]
+        ax.fill_between(
+            rows["factor"],
+            rows[f"{column}_low"],
+            rows[f"{column}_high"],
+            color=color,
+            alpha=0.2,
+            linewidth=0,
+        )
+        ax.plot(
+            rows["factor"],
+            rows[f"{column}_median"],
+            color=color,
+            marker=marker,
+            markersize=2.5,
+            linewidth=1.0,
+            label=sport,
+        )
+    # The default spread.
+    ax.axvline(1.0, color="#7f8c8d", linewidth=0.8, linestyle="--", zorder=0)
+    ax.set_xlabel("Error, times the default")
+    ax.set_ylabel(label)
+    ax.set_xlim(0.15, 3.1)
+    ax.set_xticks([0.5, 1, 1.5, 2, 2.5, 3], ["0.5", "1", "1.5", "2", "2.5", "3"])
+    ax.spines[["top", "right"]].set_visible(False)
+axes[0].set_ylim(-0.3, 11)
+axes[0].legend(frameon=False, loc="upper right")
+# Up to the sideline, half of the 6.10 m of the court.
+axes[1].set_ylim(-0.1, 3.3)
+axes[1].axhline(3.05, color="#000000", linewidth=0.8)
+axes[1].text(3.1, 3.0, "sideline", ha="right", va="top", fontsize=8)
+fig.tight_layout(pad=0.3, w_pad=1.5)
+fig.savefig("figures/variable_sensitivity_error_sweep.png", dpi=300)
+plt.close(fig)
+
+# #############################################################################
 # Figure of `paper.md` only: Serve depth, slow ball and fast server.
 # #############################################################################
 
@@ -346,7 +412,8 @@ plt.close(fig)
 
 print(
     "Wrote figures/variable_sensitivity_sweeps.png,"
-    " figures/variable_sensitivity_middle_loss.png, and"
+    " figures/variable_sensitivity_middle_loss.png,"
+    " figures/variable_sensitivity_error_sweep.png, and"
     " figures/variable_sensitivity_serve_depth.png"
 )
 

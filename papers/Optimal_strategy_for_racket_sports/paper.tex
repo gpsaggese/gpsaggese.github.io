@@ -169,12 +169,14 @@
 
   Our question is close to that of Chan et al.~\cite{chan2022execution} and
   Sandholtz et al.~\cite{sandholtz2026serve}, and part of the answer is the
-  same: a less accurate player should aim more safely. What we add is a model
-  that is simple enough to see why. The opponent is described by a reaction time
-  and a running speed, and the player by a spread around the target. Each of
-  them can be changed alone, no tracking data is needed, and the same model
-  covers tennis and pickleball. The price is a narrower question: one return of
-  serve, and whether it wins the point directly.
+  same: as the error grows, the best target moves away from the sideline
+  (Section~\ref{sec:variables}), so a less accurate player should aim more
+  safely. What we add is a model that is simple enough to see why. The opponent
+  is described by a reaction time and a running speed, and the player by a
+  spread around the target. Each of them can be changed alone, no tracking data
+  is needed, and the same model covers tennis and pickleball. The price is a
+  narrower question: one return of serve, and whether it wins the point
+  directly.
 
   We compute with the simplest instance of the framework, a two-dimensional
   model of the return of serve, which rests on three simplifications.
@@ -240,6 +242,11 @@
     their ratio (Section~\ref{sec:variables} and Appendix~A), and of the best
     ball speed when a faster return is less accurate
     (Section~\ref{sec:speed}).
+
+    \item A sweep of the error of the returner, which shows that the best target
+    moves toward the center line as the error grows, and that in pickleball the
+    middle of the half loses the most when the error is close to our default
+    (Section~\ref{sec:variables}).
 
     \item A one-step reinforcement learning environment built on the same
     model, which reproduces the winner probability map from the reward alone,
@@ -1130,6 +1137,38 @@
     \label{fig:middle-loss}
   \end{figure}
 
+  \textbf{How the best target moves with the error.} We multiply both default
+  spreads by the same factor, from 0.25 to 3, for the nine deuce serves, with $K
+  = 200000$ and two seeds (Fig.~\ref{fig:error-sweep}). As the error grows, the
+  best target moves toward the center line, and its depth stays about the same.
+  Chan et al.~\cite{chan2022execution} also find safer targets as the error
+  grows, over whole tennis rallies. In pickleball the best target is 1.4~m from
+  the center line at the default spread, 0.7~m at twice the default, and on the
+  line at three times. The middle loses the most, about 8 to 10 points, at 1.25
+  times the default. The loss has a peak because with a tiny error almost every
+  target wins, and with a very large one the aim hardly matters. In tennis the
+  middle loses at most about 1.6 points, at 2.5 times the default, mainly
+  because it is a little too deep: it is 5.9~m from the net, and the best target
+  5.2~m. We judge the middle by its loss and not by the best region, because the
+  region shrinks with more samples. The model has no net, so the depth is not a
+  result, and the point ends at the first bounce. With targets at least 3~m from
+  the net, the best pickleball target also moves to the center line, and the
+  peak of the loss is about 4 to 7 points, at the default spread.
+
+  \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.94\textwidth]{variable_sensitivity_error_sweep.png}
+    \caption{The error of the returner: both default spreads are multiplied by
+      the same factor. Left: loss of the middle, for tennis and pickleball.
+      Right: distance of the best pickleball target from the center line. The
+      lines are the medians and the bands the ranges over the nine deuce serves
+      and two seeds, with $K = 200000$ and targets at any depth. The targets are
+      cells 0.68~m apart, so the best one moves in steps; at the factors 0.25 and
+      0.5 several cells are tied for the best. The dashed line marks the
+      default.}
+    \label{fig:error-sweep}
+  \end{figure}
+
   \textbf{Reaction time matters when the ball is slow.} We compare a reaction
   time of 0.2 s, within the range of Section~\ref{sec:assumptions}, with $t_r =
   0$. At $v_p = 3$~m/s it moves the best region by about one grid cell, at most
@@ -1161,7 +1200,7 @@
   on the ball speed here (Section~\ref{sec:pwin}), so a faster ball always looks
   better; Section~\ref{sec:speed} removes this limit.
 
-  Details: research log, Experiment 8 (Appendix~B).
+  Details: research log, Experiments 8 and 9 (Appendix~B).
 
   \subsection{Speed Versus Accuracy}\label{sec:speed}
 
@@ -1656,16 +1695,18 @@
   longer the best target in tennis either, and in pickleball the best target
   moves closer to the sideline; the full study is future work. The error spread
   matters most, the ball speed is a close second, and with no reaction time the
-  two speeds act only through their ratio (Proposition~1). When a faster return
-  is less accurate, hitting as hard as possible pays only while that cost is
-  small, and the best pickleball speed depends on how accurate a slower ball is
-  (Section~\ref{sec:speed}). A one-step reinforcement learning environment built
-  on the same model reproduces the winner probability map from the reward alone,
-  and a PPO agent trained on it aims at the same best region in both sports. The
-  general framework, a trajectory model, a grid score with reachability, and a
-  zero-sum game connected to empirical evidence on minimax play in professional
-  tennis \cite{walker2001minimax}, frames how this model extends to full
-  rallies, and the same parametrized model covers both sports.
+  two speeds act only through their ratio (Proposition~1). As the error grows,
+  the best target moves toward the center line, so a less accurate player should
+  aim more safely. When a faster return is less accurate, hitting as hard as
+  possible pays only while that cost is small, and the best pickleball speed
+  depends on how accurate a slower ball is (Section~\ref{sec:speed}). A one-step
+  reinforcement learning environment built on the same model reproduces the
+  winner probability map from the reward alone, and a PPO agent trained on it
+  aims at the same best region in both sports. The general framework, a
+  trajectory model, a grid score with reachability, and a zero-sum game
+  connected to empirical evidence on minimax play in professional tennis
+  \cite{walker2001minimax}, frames how this model extends to full rallies, and
+  the same parametrized model covers both sports.
 
   The results are computational: the parameters come from literature ranges,
   round values, and assumptions such as the speed of the server, not from
@@ -1731,7 +1772,8 @@
   Experiment 8 has the main results of the model of this paper. Experiments 2 to
   6 have the design and the results of the earlier model, where the server runs
   at 1.5~m/s and the returner hits from where the serve lands. Experiment 1 does
-  not depend on that choice, and Experiment 7 is the second bounce check.
+  not depend on that choice, Experiment 7 is the second bounce check, and
+  Experiment 9 is the error sweep.
 
   The accompanying code holds:
 
@@ -1752,9 +1794,9 @@
 
     \item \path{figures/make_code_figures.py}, next to the paper:
     Fig.~\ref{fig:winner-map} and Fig.~\ref{fig:rl-maps};
-    \path{figures/make_figures.py} draws Fig.~\ref{fig:sweeps} and
-    Fig.~\ref{fig:middle-loss} from the data of notebook 05, and
-    Fig.~\ref{fig:best-speed} from the data of notebook 07
+    \path{figures/make_figures.py} draws Fig.~\ref{fig:sweeps},
+    Fig.~\ref{fig:middle-loss}, and Fig.~\ref{fig:error-sweep} from the data of
+    notebook 05, and Fig.~\ref{fig:best-speed} from the data of notebook 07
   \end{itemize}
 
   \begin{table}[htbp]
@@ -1773,6 +1815,8 @@
       \ref{sec:variables} & Sweeps and serves & 05
         & \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0\#heading=h.v1j4gpqc7pnl}{Experiment 8}
         (design in \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0}{3}) \\
+      \ref{sec:variables} & Error sweep & 05, Cell 1.6
+        & \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0}{Experiment 9} \\
       \ref{sec:variables} & Speed ratio, reaction time & 05, Part 3
         & \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0\#heading=h.v1j4gpqc7pnl}{Experiment 8}
         (design in \href{https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0\#heading=h.xvdn4n7zo860}{4}) \\
