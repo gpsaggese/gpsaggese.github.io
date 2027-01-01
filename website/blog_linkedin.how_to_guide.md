@@ -52,7 +52,7 @@
   - <Key point 2>
   - <Key point 3>
 
-  Read it on the website: <website URL>?utm_source=linkedin
+  Read it on the website: <website URL>?utm_source=linkedin&utm_medium=group
   Or on Substack: <Substack URL>
 
   #<Hashtag1> #<Hashtag2> #<Hashtag3>
@@ -61,12 +61,34 @@
   most interesting point there
 - **Key points**: 3-5 points; use only facts and numbers that are in the blog
 - **Links**: always link both the website and Substack
-  - `?utm_source=linkedin` on the website link lets Google Analytics count the
-    clicks that come from LinkedIn
+  - Tag the website link with the channel where you post it, see
+    [Tag the Links](#tag-the-links)
 - **Image**: the blog's main figure or diagram, if any
 - **Hashtags**: based on the blog's `categories:`
 - **Tone**: the same as the blog, no clickbait
 - **Length**: LinkedIn allows up to 3,000 characters; aim for much less
+
+## Tag the Links
+
+- The tags at the end of the website link tell Google Analytics where a reader
+  comes from; without them all the LinkedIn clicks look the same
+- `utm_source` is always `linkedin`, `utm_medium` is the channel, and
+  `utm_campaign` is the group, only for the groups of other people
+
+| Where you post         | What to add to the website link                                      |
+| :--------------------- | :------------------------------------------------------------------- |
+| Our LinkedIn group     | `?utm_source=linkedin&utm_medium=group`                              |
+| Your own profile       | `?utm_source=linkedin&utm_medium=profile`                            |
+| Another LinkedIn group | `?utm_source=linkedin&utm_medium=other_group&utm_campaign=<group>`   |
+
+- `<group>` is a short name in lowercase with dashes, e.g., `python-dev` for the
+  Python Developers Community
+  - Always use the same name for the same group
+  - The names used so far are `python-dev`, `enterprise-ai`, and `ds-genai-ml`
+- Use one link per place: do not copy the link from the group post to your profile
+- Before posting, open the tagged link and check that the page loads
+- The tags work only on the website, since our Google Analytics does not see
+  Substack
 
 # 3. Review the Post
 
@@ -85,7 +107,7 @@
 - On the same day, the blog's authors and the team share the blog from their
   own profiles
   - Write a short post with 1-2 lines of your own take and the website link
-    (with `?utm_source=linkedin`)
+    (with `utm_medium=profile`)
 - React to and comment on the group post, and reply to comments in the first
   hours
 
@@ -95,8 +117,42 @@
   [weekly report](https://docs.google.com/spreadsheets/d/19n2gV8IZ3JnFicclOnglCl9qvzNA6o4S7hGWpeTNV50/edit?usp=sharing)
   - Reactions, comments, and reposts on the group post, and impressions if
     LinkedIn shows them
-  - Clicks from LinkedIn to the website, from Google Analytics
-    (`utm_source=linkedin`)
+  - Clicks from LinkedIn to the website, from Google Analytics: one row per
+    channel (`group`, `profile`, `other_group`)
+- Add one row per post in the `LinkedIn posts` tab, and a new row, not an update,
+  each time you read the numbers again, so we see how a post grows
+- [`blog_stats.how_to_guide.md`](blog_stats.how_to_guide.md) explains each column
+
+# Run an Experiment
+
+- An experiment is a change in how we post, tried for a few weeks to see if it
+  brings more readers, e.g., posting in other groups
+- What lives where:
+  - This guide: the process, i.e., how we post and how we run an experiment
+  - The research gdoc: the logic, the log, and the results of each experiment
+  - GitHub: one sub-issue of
+    [#974](https://github.com/gpsaggese/gpsaggese.github.io/issues/974) for each
+    type of experiment, with the tasks and a link to the gdoc
+- Before starting, write in the gdoc:
+  - The question, e.g., "Do posts in other groups bring readers to the blog?"
+  - What we change, and what we compare it with: the baseline is the post in our
+    group
+  - The number that decides, e.g., Google Analytics sessions per post, and when we
+    stop, e.g., after 3 weekly posts
+- While it runs:
+  - Change one thing at a time
+  - Give each channel its own tag, see [Tag the Links](#tag-the-links)
+  - Add each post to the `LinkedIn posts` tab
+- How to read the numbers:
+  - Impressions tell how many times a post was shown, clicks tell if people came
+    to the blog: decide on the clicks
+  - Compare posts of the same age, since the numbers keep growing after a post
+    goes up
+  - With a few clicks per post, a small difference is noise: run more posts
+    before deciding
+- When it ends:
+  - Write the result in the gdoc, also if it did not work
+  - If it helps, add it to the steps above, and close the sub-issue
 
 # Checklist
 
