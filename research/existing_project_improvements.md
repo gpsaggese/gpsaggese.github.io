@@ -1,8 +1,8 @@
 # Reference material
 
 - The google doc with the projects is
-  - MSML610: umd_classes/class_project.completion.msml610.Fall2026.md
-  - DATA605: umd_classes/class_project.completion.data605.Fall2026.md
+  - MSML610: /Users/saggese/src/notes1/umd_classes/class_project.completion.msml610.Fall2026.md
+  - DATA605: /Users/saggese/src/notes1/umd_classes/class_project.completion.data605.Fall2026.md
 
 - Dir with the papers: /Users/saggese/Documents/Research_papers 
 
@@ -77,10 +77,7 @@
 - Estimate prob of overfitting by counting hypothesis
 - Use auto research to find formula / process
 - Verify OOS
-
-### [ ] Perform tradability analysis
-- Given a time series perform the tradability analysis from the paper
-  #733
+- See https://github.com/karpathy/autoresearch
 
 # Current Research Papers
 
@@ -91,10 +88,22 @@
   - <Student> (DATA699 | RA | ...)
   - <Student> (...)
 - **PDF link**:
+  - GitHub: ...
+  - Local disk: ...
+- **Blog link**: 
 - **Topic**: AI_Fintech | Auto_DataScience | Skill_vs_Luck | AgentEval | AI_Sw_Eng
 - **Improvements**
   - ...
   - ...
+
+// Organize the papers ### XYZ in research/existing_project_improvements.md in the
+// two sections `# Reviewed Projects` and `# To Review`, using the tags
+// - AI_Fintech
+// - Auto_DataScience
+// - Skill_vs_Luck    
+// - AgentEval   
+// - AI_Sw_Eng
+// from https://docs.google.com/spreadsheets/d/1y4s6LOGb-YkKeq24TfEBouAbQJ_XsuJ4HMWagC11WNw/edit?gid=900313561#gid=900313561
 
 # Reviewed Projects
 
@@ -131,6 +140,7 @@
 - **Improvements**
   - Good work and understanding of financial concepts
 - **Next step**: Send email to continue work and write a paper
+  - Compute tradability analysis
 
 ### 861: Do Price-Based Sentiment Labels Learn the Future or the Reaction? Evidence from US Stock News
 - **Authors (next steps)**:
@@ -170,7 +180,7 @@
 - **Topic**: AI_Fintech, Auto_DataScience, AgentEval
 - **Improvements**
   - Good sota for agents
-  - Merge with others and add to dev benchmark
+  - Merge with others and add to Dev benchmark
   - Synthetic data sets for financial tasks
 
 ### 791: Financial News Sentiment Classification Using NLTK and Machine Learning
@@ -475,6 +485,131 @@
   - Izzy Yizar (Not stated)
 - **PDF link**: /Users/saggese/Documents/Research_papers/1039_DATA605_Snorkel_Project.pdf
 - **Topic**: AI_Fintech
+- **Improvements**
+  - TBD
+
+### 598: Learn Nevergrad in 60 Minutes: Cost-Aware Multi-Objective Portfolios
+- **Authors (next steps)**:
+  - Jacob Keller (Not stated)
+- **PDF link**: None (blog only)
+- **Blog link**: [`in_60_mins.Nevergrad.md`](/class_project/msml610/Fall2026/projects/UmdTask598_MSML610_Fall2026_Nevergrad/in_60_mins.Nevergrad.md)
+- **Topic**: AI_Fintech
+- **Improvements**
+  - TBD
+
+### 656: MLlib in 60 Minutes: 13F Stock Recommendations
+- **Authors (next steps)**:
+  - Sawyer Byrd (Not stated)
+- **PDF link**: None (blog only)
+- **Blog link**: [`mllib.blog.md`](/class_project/msml610/Fall2026/projects/UmdTask656_MSML610_Fall2026_MLlib_Stock_Recommendations_for_Institutional_Investors/mllib.blog.md)
+- **Topic**: AI_Fintech
+- **Improvements**
+  - TBD
+
+### 657: Tracing and Evaluating Hawkish-Dovish Models for FOMC Text
+- **Authors (next steps)**:
+  - Mitali Purwar (DATA699 Spring 2027 [auto-research])
+  - Rachel Bubeck (Not stated)
+- **PDF link**: None (blog only)
+- **Blog link**: [`in_60_mins.Weave.md`](/class_project/msml610/Fall2026/projects/UmdTask657_MSML610_Fall2026_WB_Weave_Project1/in_60_mins.Weave.md)
+- **Topic**: AI_Fintech
+- **Improvements**
+  - TBD
+
+### 686: RLlib in 60 Minutes: Optimal Trade Execution
+- **Authors (next steps)**:
+  - Simran Kharbanda (Research team [Noesis, AI Sw Eng book])
+- **PDF link**: None (blog only)
+- **Blog link**: [`rllib.blog.md`](/class_project/msml610/Fall2026/projects/UmdTask686_MSML610_Fall2026_RLlib/rllib.blog.md)
+- **Topic**: AI_Fintech
+- **Improvements**
+  - TBD
+
+### 751: Pandas vs Polars on Crypto Trade Data
+- **Authors (next steps)**:
+  - Dharmesh Sharma (Not stated)
+- **PDF link**: None (blog only)
+- **Blog link**: [`in_60_mins.Polars.md`](/class_project/msml610/Fall2026/projects/UmdTask751_MSML610_Fall2026_Polars_Pandas_vs_Polars_Benchmark_on_Crypto_Trade_Data/in_60_mins.Polars.md)
+- **Topic**: AI_Fintech
+- **Improvements**
+  - TBD
+
+### 757: DPO for Cautious Financial Investment Answers
+- **Authors (next steps)**:
+  - Akhil Kambhatla (Research team [invited])
+  - Gaurav Prakash (Not stated)
+  - Hemanth Thulasiraman (Not stated)
+- **PDF link**: None (blog only)
+- **Blog link**: [Medium](https://medium.com/@gauravprakash2104/60a803cd18b3)
+- **Topic**: AI_Fintech
+- **Improvements**
+  - TBD
+
+### 775: MLflow in 60 Minutes: Forecasting S&P 500 Volatility
+- **Authors (next steps)**:
+  - Aashish Vinod Arulbabu (Not stated)
+- **PDF link**: None (blog only)
+- **Blog link**: [`in_60_mins.MLflow.md`](/class_project/msml610/Fall2026/projects/UmdTask775_MSML610_Fall2026_MLflow/in_60_mins.MLflow.md)
+- **Topic**: AI_Fintech
+- **Improvements**
+  - TBD
+
+### 782: Gensim in 60 Minutes: Financial News Sentiment Classification
+- **Authors (next steps)**:
+  - Gurusri Vaibhav Krishna Chowdary Devarapalli (Not stated)
+- **PDF link**: None (blog only)
+- **Blog link**: [`in_60_mins.Gensim.md`](/class_project/msml610/Fall2026/projects/UmdTask782_MSML610_Fall2026_Gensim_Project1/in_60_mins.Gensim.md)
+- **Topic**: AI_Fintech
+- **Improvements**
+  - TBD
+
+### 802: FRED Macro Briefing Crew
+- **Authors (next steps)**:
+  - Anoushka Anand (Not stated)
+  - Prathamesh Uravane (Research team [joined; needs reply])
+  - Saranya Roy (Research team [proposal pending])
+- **PDF link**: None (blog only)
+- **Blog link**: [`in_60_mins.CrewAI.md`](/class_project/msml610/Fall2026/projects/UmdTask802_MSML610_Fall2026_CrewAI/in_60_mins.CrewAI.md)
+- **Topic**: AI_Fintech
+- **Improvements**
+  - TBD
+
+### 851: Kats in 60 Minutes: Tesla Stock Price Forecasting
+- **Authors (next steps)**:
+  - Madhur Maheshwari (Not stated)
+- **PDF link**: None (blog only)
+- **Blog link**: [`README.md`](/class_project/msml610/Fall2026/projects/UmdTask851_MSML610_Fall2026_Kats_Stock_Price_Forecasting/README.md)
+- **Topic**: AI_Fintech
+- **Improvements**
+  - TBD
+
+### 1185: Learn trl in 60 Minutes: Financial News Sentiment with a Verifiable Reward
+- **Authors (next steps)**:
+  - William Peng (Not stated)
+- **PDF link**: None (blog only)
+- **Blog link**: [`blog.trl_in_60_mins.md`](/class_project/msml610/Fall2026/projects/UmdTask1185_MSML610_Fall2026_trl_Project1/blog.trl_in_60_mins.md)
+- **Topic**: AI_Fintech
+- **Improvements**
+  - TBD
+
+## Auto_DataScience
+
+### 668: Semantic Kernel Housing Price Analyzer
+- **Authors (next steps)**:
+  - Tejarsha Chappidi (Not stated)
+  - Muazuddin Syed (Not stated)
+- **PDF link**: None (blog only)
+- **Blog link**: [`in_60_mins.SemanticKernel.md`](/class_project/msml610/Fall2026/projects/UmdTask668_MSML610_Fall2026_SemanticKernel_Housing_Price_Analyzer/in_60_mins.SemanticKernel.md)
+- **Topic**: Auto_DataScience
+- **Improvements**
+  - TBD
+
+### 1102: AutoGluon Tutorial: Predicting NYC Airbnb Prices
+- **Authors (next steps)**:
+  - Gabriel Bekele (Not stated)
+- **PDF link**: None (blog only)
+- **Blog link**: [`in_60_mins.AutoGluon_Airbnb.md`](/class_project/msml610/Fall2026/projects/UmdTask1102_MSML610_Fall2026_AutoGluon_Project1/in_60_mins.AutoGluon_Airbnb.md)
+- **Topic**: Auto_DataScience
 - **Improvements**
   - TBD
 
