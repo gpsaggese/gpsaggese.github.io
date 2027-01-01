@@ -98,7 +98,7 @@ except ImportError:
 # # Part 1: Sport Parameters (`racket_params`)
 
 # %% [markdown]
-# ## Cell 1.1: `SportParams` and `CourtGeometry`: Table I as a table
+# ## Cell 1.1: `SportParams` and `CourtGeometry`: the court table of the paper
 #
 # - `racket_trajectory` never builds its own court numbers: every function
 #   below takes a `sport: SportParams` argument and reads `sport.court` for
@@ -111,7 +111,7 @@ hintros.print_obj_info(racket_params.SportParams)
 # defaults; its interface is its 3 fields (name, court, max_ball_speed_mps).
 
 # %%
-# Build a Table I comparison DataFrame directly from the two presets.
+# Build the court table of the paper directly from the two presets.
 sports_df = pd.DataFrame(
     {
         "Tennis": {
@@ -134,7 +134,8 @@ sports_df = pd.DataFrame(
 )
 display(sports_df)
 # Outcome: tennis has the longer, wider court and the higher net, but
-# pickleball's max ball speed is far lower, both close to Table I.
+# pickleball's max ball speed is far lower, both close to the
+# court table of the paper.
 
 # %% [markdown]
 # ## Cell 1.2: `get_net_height()`: the net height profile

@@ -747,7 +747,7 @@
   - Fixed later in #654
 - Pickleball `service_line_m` is 6.71 m but the half length is 6.705 m; the
   Milestone 1 serve check caps the box at the baseline
-- Pickleball net height and max ball speed differ from the paper's Table I
+- Pickleball net height and max ball speed differ from the court table of the paper
 - Environment:
   - `pytest` is not in the Docker image
   - `git` reports "dubious ownership" inside the container
@@ -779,7 +779,8 @@
   - Project scaffold: Docker files from `class_project/project_template/`,
     `README.md`, `requirements.txt` (plan PR1)
   - `racket_params.py`: sport, player, and error parameters, court geometry, and
-    the Table I presets `TENNIS` and `PICKLEBALL` (plan PR1)
+    the presets `TENNIS` and `PICKLEBALL` of the court table of the paper (plan
+    PR1)
   - `racket_trajectory.py`: closed-form ball flight, feasible launches, error
     sampling, and landing simulation (plan PR2)
   - `racket_scoring.py`: target grid, Monte Carlo launch table, reachability,

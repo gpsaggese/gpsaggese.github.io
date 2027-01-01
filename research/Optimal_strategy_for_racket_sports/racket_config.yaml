@@ -129,7 +129,7 @@ sports:
       service_line_m: {value: 6.71, unit: m, source: usap2025rulebook}
       non_volley_zone_m: {value: 2.13, unit: m, source: usap2025rulebook}
       # A flat net. The rulebook has 0.86 m at the center and 0.91 m at the
-      # posts, as in Table I of the paper. Used as in tennis.
+      # posts, as in the court table of the paper. Used as in tennis.
       net_height_center_m: {value: 0.867, unit: m, source: assumption}
       net_height_post_m: {value: 0.867, unit: m, source: assumption}
     # Top of the sliders and of the sweeps, below the record of 27.7 m/s: the

@@ -223,8 +223,8 @@
   perfectly must choose one, with little time, against an opponent. Because the
   best action can be computed without learning, we can check whether a learning
   agent finds it from wins and losses alone (Section~\ref{sec:rl}). This check
-  comes before rallies and opponents who adapt, where no independent answer
-  exists.
+  comes before rallies and opponents who adapt, where the answer is much harder
+  to compute.
 
   The main contributions of this paper are:
 
@@ -251,7 +251,7 @@
     model (Section~\ref{sec:problem}), a grid score that combines in-bounds
     probability with a deterministic reachability indicator
     (Sections~\ref{sec:discretization} to~\ref{sec:complexity}), and a zero-sum
-    game over placements connected to empirical evidence of minimax play at the
+    game over placements connected to empirical evidence on minimax play at the
     professional level \cite{walker2001minimax} (Section~\ref{sec:game}).
 
     \item A demonstration that tennis and pickleball can be described by the
@@ -380,12 +380,14 @@
   to players.
 
   \textbf{Game theory in racket sports.} The clearest empirical link between
-  game theory and tennis strategy is the finding that the serve-direction
-  choices of elite players are statistically consistent with mixed-strategy
-  minimax equilibrium: players who lose a disproportionate share of points on
-  serves to one side subsequently increase the frequency of serves to the other
-  side, and the win probabilities across serve directions are close to equal, as
-  predicted by minimax play \cite{walker2001minimax}.
+  game theory and tennis strategy is the study of Walker and
+  Wooders~\cite{walker2001minimax}. They model the first serve as a game with
+  two directions, to the left or to the right of the receiver, and test it on
+  ten professional matches, which give 40 such games. In minimax play the server
+  wins equally often in both directions, and the data agree: equal win rates are
+  rejected in only one of the 40 games. The order of the serves does not agree
+  with the theory: even the best players switch direction too often for random
+  play.
 
   Gauriot et al.~\cite{gauriot2023expertise} test the same prediction on 465,262
   serves from more than 3,000 singles matches. In men's tennis the winning
@@ -906,15 +908,14 @@
 
   \subsection{Connection to Minimax Play at Wimbledon}\label{sec:wimbledon}
 
-  This formulation generalizes the discrete, three-direction (left, center,
-  wide) serve-placement game empirically validated by Walker and Wooders
-  \cite{walker2001minimax}, who found that professional servers' direction
-  frequencies and the resulting win probabilities across directions are
-  statistically indistinguishable from minimax equilibrium play. Their result
-  concerns a fixed, small strategy space chosen by convention; the framework
-  proposed here suggests that the same equilibrium logic should, in principle,
-  extend to the full continuous target grid and to shots beyond the serve,
-  provided the payoff matrix $u(c, c')$ can be estimated. Testing this
+  This formulation generalizes the serve game with two directions, left and
+  right, that Walker and Wooders \cite{walker2001minimax} test on professional
+  matches. They find that the win rates in the two directions are consistent
+  with minimax equilibrium play, but that the players switch direction too often
+  for random play. Their result concerns a fixed, small strategy space; the
+  framework proposed here suggests that the same equilibrium logic should, in
+  principle, extend to the full continuous target grid and to shots beyond the
+  serve, provided the payoff matrix $u(c, c')$ can be estimated. Testing this
   generalization against real rally data is a natural direction for future work
   (Section~\ref{sec:conclusion}).
 
@@ -1662,7 +1663,7 @@
   on the same model reproduces the winner probability map from the reward alone,
   and a PPO agent trained on it aims at the same best region in both sports. The
   general framework, a trajectory model, a grid score with reachability, and a
-  zero-sum game connected to empirical evidence of minimax play in professional
+  zero-sum game connected to empirical evidence on minimax play in professional
   tennis \cite{walker2001minimax}, frames how this model extends to full
   rallies, and the same parametrized model covers both sports.
 

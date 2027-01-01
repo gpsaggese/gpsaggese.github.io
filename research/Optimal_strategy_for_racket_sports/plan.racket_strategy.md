@@ -73,7 +73,7 @@
 - **Verification plan**:
   - Unit tests reproduce the paper numbers:
     - Figure 1: $v_0 = 22.9$ m/s, $T_f = 0.88$ s, net clearance 0.40 m
-    - Table II: $R$ and $S$ for both sports, argmax $c_3$ (tennis), $c_1$
+    - Toy example table: $R$ and $S$ for both sports, argmax $c_3$ (tennis), $c_1$
       (pickleball)
   - `pytest research/Optimal_strategy_for_racket_sports/test` passes
   - Both notebooks run end to end in Docker
@@ -97,7 +97,8 @@
 - [x] PR1: Scaffold the project and encode the sport parameters
   - Depends on: none
   - Copy the Docker files from `class_project/project_template/`
-  - Add `racket_params.py` with Table I presets `TENNIS`, `PICKLEBALL`
+  - Add `racket_params.py` with the presets `TENNIS`, `PICKLEBALL` of the court
+    table of the paper
   - Add `README.md` with quick start and the module table above
   - Add `test/test_racket_params.py`
 
@@ -111,7 +112,8 @@
   - Depends on: PR2
   - Add `racket_scoring.py`: target grid, opponent-independent launch table,
     reachability, composite score, argmax, serve situation
-  - Add `test/test_racket_scoring.py` reproducing Table II
+  - Add `test/test_racket_scoring.py` reproducing the toy example table of the
+    paper
 
 - [x] PR4: Implement the zero-sum placement game of Section V-A (closed without
       code, see the 2D focus above)

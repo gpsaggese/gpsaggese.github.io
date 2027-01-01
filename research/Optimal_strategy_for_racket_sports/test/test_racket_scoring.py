@@ -83,7 +83,8 @@ class Test_make_target_grid(hunitest.TestCase):
 
 class Test_compute_reachability(hunitest.TestCase):
     """
-    Test `racket_scoring.compute_reachability()`, reproducing Table II.
+    Test `racket_scoring.compute_reachability()`, reproducing the toy example
+    table of the paper.
     """
 
     def helper(self, flight_time_s: float, expected: list) -> None:
@@ -154,7 +155,8 @@ class Test_compute_reachability(hunitest.TestCase):
 
 class Test_compute_score(hunitest.TestCase):
     """
-    Test `racket_scoring.compute_score()`, reproducing Table II.
+    Test `racket_scoring.compute_score()`, reproducing the toy example table of
+    the paper.
     """
 
     def test1(self) -> None:
