@@ -71,7 +71,8 @@
     where player 1 is at the bottom
 - **Where you hit the return**: behind your baseline, where the line of the serve
   goes after its bounce: 12.9 m from the net in tennis and 7.6 m in pickleball
-  - After a wide serve, this point is past the sideline
+  - After a wide serve, this point is past the sideline: if it does not fit, the page
+    moves the court to the other side, and keeps the size of the court
 - **When you win the point**: the return lands in, and player 1 cannot reach it
   before its second bounce
   - Player 1 waits on the baseline, at its center or 1.5 m to a side, and runs at
@@ -79,7 +80,7 @@
   - Player 1 can meet the ball anywhere on its path, up to 0.79 s after it lands in
     tennis and 0.66 s in pickleball; the ball keeps 60% of its speed after the bounce
 - **Order**: from easy to hard in each sport, by what the wrong side of the court
-  costs
+  costs; the page shows the difficulty above the settings
   - The gap is the highest `P(winner)` minus the highest one on the other side of the
     center line
   - Easy is a gap of at least 0.40, medium at least 0.15, and hard less than that;
@@ -94,9 +95,13 @@
 - **Progress**: a reload or Back keeps the guesses, the sport, and the puzzle
   - They are in the storage of the browser tab: a new tab starts over
   - They are dropped when `puzzles.json` changes
-- **Right or wrong**: a guess is right if its cell is in the best region, with the
-  rule of the paper, or if its `P(winner)` is at most 0.01 (1 point) below the best
-  cell
+- **Right, close, or wrong**:
+  - **Right**: the cell is in the best region, with the rule of the paper, or its
+    `P(winner)` is at most 0.01 (1 point) below the best cell
+  - **Close**: not right, and at most 0.05 (5 points) below the best cell; the page
+    says how far, e.g., "Close: 3 points below the best"
+  - **Wrong**: the rest
+  - The page compares the values rounded to 3 decimals, as in `puzzles.json`
   - The best cell is the one with the highest `P(winner)`
   - A cell is in the best region if its `P(winner)` is within 2 standard errors of
     the best cell: `p_best - p <= 2 * sqrt(se_best^2 + se^2)`
@@ -104,8 +109,9 @@
     5000 samples as `p`
   - The rule of the region is also in `puzzles.json`, as `best_region_rule`; its last
     sentence, that only the region is right, does not cover the 1 point
-  - The 1 point is a choice of the page (`MAX_RIGHT_GAP`), not of the paper: the
-    outline on the court is still the best region
+  - The 1 point and the 5 points are choices of the page (`MAX_RIGHT_GAP` and
+    `MAX_CLOSE_GAP`), not of the paper: the outline on the court is still the best
+    region
 - **Rank**: 1 is the highest `P(winner)`, and equal cells share a rank
 - **Star**: the cell in the middle of the best region, as in the notebooks; it can
   be another cell than the best one
@@ -143,9 +149,6 @@
 
 # Known Limits
 
-- **The page is older than the data**: `index.html` still says that the model ignores
-  the bounce, and its drawing of the court has no room for every point where player 2
-  hits
 - **No net**: `P(winner)` has no net and no trajectory, so it overrates a shot that
   lands just over the net
   - The scenarios with an aim point of the best region less than 3 m from the net
@@ -212,8 +215,8 @@
 | Read | File | Kind | Lines | Mins | Changed | Docs | Tests |
 | :--- | :--- | :--- | ----: | ---: | :------ | :--- | :---- |
 | [ ] | [`export_puzzles.py`](/research/Optimal_strategy_for_racket_sports/app/export_puzzles.py) | code | 526 | 26 | yes | This file | [`test_export_puzzles.py`](/research/Optimal_strategy_for_racket_sports/test/test_export_puzzles.py) |
-| [ ] | [`index.html`](/research/Optimal_strategy_for_racket_sports/app/index.html) | code | 768 | 39 | yes | This file | None |
-| [ ] | [`README.md`](/research/Optimal_strategy_for_racket_sports/app/README.md) | doc | 221 | 6 | yes | | |
+| [ ] | [`index.html`](/research/Optimal_strategy_for_racket_sports/app/index.html) | code | 820 | 41 | yes | This file | None |
+| [ ] | [`README.md`](/research/Optimal_strategy_for_racket_sports/app/README.md) | doc | 224 | 6 | yes | | |
 | [ ] | [`test_export_puzzles.py`](/research/Optimal_strategy_for_racket_sports/test/test_export_puzzles.py) | test | 516 | 13 | yes | | |
 
 - **Skipped**: `puzzles.json`, since it is generated

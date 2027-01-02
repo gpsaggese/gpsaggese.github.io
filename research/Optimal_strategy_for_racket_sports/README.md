@@ -104,6 +104,7 @@ These values are not in the file:
   - Of all the puzzles, in the same file: the seed, the shortest distance of the best
     region from the net (3 m), and the limits between easy, medium, and hard
   - In `app/index.html`: how far below the best cell a guess is still right (1 point)
+    or close (5 points)
 - The settings of PPO that stay at the defaults of stable-baselines3 2.9.2, and the
   rescaling of the observations to the range -1 to 1 in notebook 06
 - The middle serve of notebook 06, computed from the court and not rounded

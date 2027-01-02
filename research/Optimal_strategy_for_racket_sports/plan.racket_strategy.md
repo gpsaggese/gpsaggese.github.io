@@ -471,7 +471,8 @@
         is still `pong`, where the point ends at the first bounce
     - Decision (2027-01-02): 20 tennis and 13 pickleball puzzles, with player 1
       always on the baseline
-    - To do: the page, which does not show the new model yet
+    - Decision (2027-01-02): a guess that is not right, but at most 5 points of
+      `P(winner)` below the best cell, is "close"
   - [-] [#1235](https://github.com/gpsaggese/gpsaggese.github.io/issues/1235):
         sensitivity study of the bounce: whether "aim for the middle" survives if
         player 1 can play the return after its bounce, and if player 2 hits it

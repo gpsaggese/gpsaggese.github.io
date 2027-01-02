@@ -41,6 +41,8 @@
     behind the baseline, and player 1 waits on the baseline
   - `app/export_puzzles.py` sorts them from easy to hard, and saves the difficulty
     and where the serve landed
+  - The page shows the new model and the difficulty, has room for player 2 past the
+    sideline, and has a third answer, "close": at most 5 points below the best
 - **Why**: in real play, player 1 can hit the ball after its first bounce
 - **Our choice, which GP can change**: the second bounce in the app
 - **Results**:
@@ -50,7 +52,6 @@
   - The best target is still 3 to 6 m from the net in 11 of the 20 tennis puzzles and
     in all 13 pickleball ones
 - **Check**: the default maps are the same as before, exactly
-- **Next**: the page, which does not show the new model yet
 
 ## 2026-12-29: The Pong Model as the Default (#1251)
 
