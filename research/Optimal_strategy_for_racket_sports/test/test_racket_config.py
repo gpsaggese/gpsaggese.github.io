@@ -241,13 +241,13 @@ class Test_load_racket_config2(hunitest.TestCase):
         """
         self.helper("model: {value: ", "model: {value: no_", "Unknown model")
         self.helper(
-            "at: {value: contact_y,",
-            "at: {value: net,",
+            "&pong_hits_at {value: contact_y,",
+            "&pong_hits_at {value: net,",
             "Unknown `player2_hits_at`",
         )
         self.helper(
-            "move_speed_mps: {value: 3.0,",
-            "move_speed_mps: {value: 0.0,",
+            "&pong_move_speed {value: 3.0,",
+            "&pong_move_speed {value: 0.0,",
             "move_speed_mps must be positive",
         )
         self.helper(
@@ -344,7 +344,7 @@ class Test_get_racket_config(hunitest.TestCase):
         # Prepare inputs.
         file_config = racket_config.load_racket_config()
         # Run test and check outputs.
-        for model in ("pong", "serve_landing"):
+        for model in ("pong", "pong_second_bounce", "serve_landing"):
             with self.subTest(model=model):
                 config = self.helper(model)
                 self.assertEqual(config.get_model().name, model)
@@ -417,20 +417,18 @@ class TestRacketConfig(hunitest.TestCase):
 
     def test3(self) -> None:
         """
-        Test the 2 models: the speed of player 1, where player 2 hits, and no
-        play after the bounce.
+        Test the 3 models: the speed of player 1, where player 2 hits, and the
+        play after the bounce, which only the one of the puzzle app has.
         """
         # Prepare inputs.
         config = racket_config.get_racket_config()
         # Prepare outputs.
         expected = [
             ("pong", 3.0, "contact_y", False),
+            ("pong_second_bounce", 3.0, "contact_y", True),
             ("serve_landing", 1.5, "serve_landing", False),
         ]
         # Run test.
-        actual = [
-            dataclasses.astuple(config.get_model(name))
-            for name in ("pong", "serve_landing")
-        ]
+        actual = [dataclasses.astuple(model) for model in config.models]
         # Check outputs.
         self.assertEqual(actual, expected)

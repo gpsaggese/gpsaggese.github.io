@@ -48,11 +48,12 @@ Modules are organized in layers, with each layer importing only from layers abov
 - One map is a `MapConfig` of the notebook 05 utils, and a sweep is a list of them,
   each built with `dataclasses.replace()`
 
-The file has 2 models of the return, and `model` names the one that runs:
+The file has 3 models of the return, and `model` names the one that runs:
 
 | Model | Player 1 runs at | Player 2 hits the return |
 |-------|------------------|--------------------------|
 | `pong`, the default | 3 m/s | On the line of the serve, about 1 m behind the baseline |
+| `pong_second_bounce`, the model of the puzzle app | 3 m/s; the app sets its own speed in each puzzle | As in `pong` |
 | `serve_landing`, the model of the paper | 1.5 m/s | From where the serve lands |
 
 - What changes with `pong` (notebook 05, Cells 1.5 and 4.2):
@@ -72,7 +73,8 @@ The file has 2 models of the return, and `model` names the one that runs:
     `RACKET_OUTPUT_DIR` below to the container: add `-e RACKET_MODEL` to
     `docker run`, or set it in the notebook before the imports
 - `second_bounce: true` in a model lets player 1 also meet the ball after its bounce,
-  for a time that comes from `bounce_restitution` and `bounce`; it is off in both
+  for a time that comes from `bounce_restitution` and `bounce`; it is on only in
+  `pong_second_bounce`, which neither the paper nor the notebooks use
 - A settings string with no `contact_y`, `t_b`, and `c` is a map of `serve_landing`,
   for example the ones of the Gdoc from before #1251
 - The full runs of notebooks 05 and 07 save the data of their figures next to the

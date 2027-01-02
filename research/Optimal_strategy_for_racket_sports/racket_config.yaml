@@ -49,13 +49,20 @@ models:
   pong:
     # Speed of player 1 after the reaction. GP chose 3 m/s as a running speed
     # (2026-12-24).
-    move_speed_mps: {value: 3.0, unit: m/s, source: assumption}
+    move_speed_mps: &pong_move_speed {value: 3.0, unit: m/s, source: assumption}
     # `contact_y`: on the line of the serve, at `contact_y_m` of the sport.
     # `serve_landing`: where the serve lands.
-    player2_hits_at: {value: contact_y, unit: none, source: choice}
+    player2_hits_at: &pong_hits_at {value: contact_y, unit: none, source: choice}
     # If true, player 1 can also meet the ball after its bounce, until the second
     # bounce: `bounce` and `bounce_restitution` give the time.
     second_bounce: {value: false, unit: none, source: choice}
+  # `pong`, but player 1 can also meet the ball after its bounce. The puzzle app
+  # uses it, by name; the paper and the notebooks do not. Each puzzle has its own
+  # speed of player 1.
+  pong_second_bounce:
+    move_speed_mps: *pong_move_speed
+    player2_hits_at: *pong_hits_at
+    second_bounce: {value: true, unit: none, source: choice}
   # The only model before #1251, and the one of the paper.
   serve_landing:
     # Inside the range of `filipcic2017splitstep`, but not taken from it.
@@ -91,8 +98,8 @@ sports:
     ball_speed_mps: {value: 25.0, unit: m/s, source: assumption}
     # Only the trajectory model uses it.
     serve_contact_height_m: {value: 2.7, unit: m, source: assumption}
-    # Distance from the net where player 2 hits the return, in the model `pong`:
-    # about 1 m behind the baseline, which is at 11.885 m.
+    # Distance from the net where player 2 hits the return, in the models `pong`
+    # and `pong_second_bounce`: about 1 m behind the baseline, which is at 11.885 m.
     contact_y_m: {value: 12.9, unit: m, source: kovalchik2022returns}
     # Vertical speed after the bounce over the one before, on a hard court.
     bounce_restitution: {value: 0.75, unit: none, source: cross2008tennis}
@@ -209,7 +216,8 @@ notebook_01:
   shot_target_x_frac: {value: 0.5, unit: none, source: choice}
   shot_target_inset_m: {value: 1.5, unit: m, source: choice}
   # Not only the drawings: the line of the serve starts here, and player 2 hits
-  # on that line in the model `pong`, so changing it changes results.
+  # on that line in the models `pong` and `pong_second_bounce`, so changing it
+  # changes results.
   server_x_m: {value: 0.5, unit: m, source: assumption}
   server_behind_m: {value: 0.3, unit: m, source: assumption}
 

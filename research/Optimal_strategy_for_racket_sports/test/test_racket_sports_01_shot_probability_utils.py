@@ -1327,12 +1327,15 @@ class Test_get_return_params(hunitest.TestCase):
 
     def test1(self) -> None:
         """
-        Test the 2 models in both sports: none of them plays after the bounce.
+        Test the 3 models in both sports: only the one of the puzzle app plays
+        after the bounce.
         """
         # Prepare outputs.
         expected = {
             ("Tennis", "pong"): (12.9, 0.0, 0.6),
             ("Pickleball", "pong"): (7.6, 0.0, 0.6),
+            ("Tennis", "pong_second_bounce"): (12.9, 0.7930315772835324, 0.6),
+            ("Pickleball", "pong_second_bounce"): (7.6, 0.6590913957031362, 0.6),
             ("Tennis", "serve_landing"): (None, 0.0, 0.6),
             ("Pickleball", "serve_landing"): (None, 0.0, 0.6),
         }
@@ -1363,7 +1366,7 @@ class Test_get_return_params(hunitest.TestCase):
 
     def test3(self) -> None:
         """
-        Test the switch of the second bounce, in both models.
+        Test the switch of the second bounce, in the 2 models that have it off.
         """
         # Prepare inputs.
         module = racket_sports_01_shot_probability_utils
