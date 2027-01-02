@@ -238,9 +238,9 @@ _BASE_VARIANT = "base"
 #   depth (1)
 # - `std0_x_m`, `std0_y_m`: the spread at `v0`, in meters; the base is the default
 #   spread of notebook 05, `(0.5, 1.0)`, and the 2 variants halve and double it
-# - `v_p_mps`: the speed of player 1, in m/s; the base is the default, 1.5; 1.9 is
-#   the top of the split-step speeds in the paper's references, and 3.0 is an
-#   assumption
+# - `v_p_mps`: the speed of player 1, in m/s; the base is the speed of the model
+#   that runs, so the variant with that speed is left out; 1.9 is the top of the
+#   split-step speeds in the paper's references, and 1.5 and 3.0 are assumptions
 # - `serve_name`: a named serve of notebook 05; the base is "body-mid", the
 #   default serve, and "T-deep" helped player 1 most in its corner runs
 # - `seed`: the base is the default, 1
@@ -278,14 +278,21 @@ def _build_experiment_config(
     Build the configuration of a run from its parameters.
 
     :param run: the parameters of `racket_config.yaml`
-    :return: the configuration, with the grid of each sport
+    :return: the configuration, with the grid of each sport, and without the
+        variant whose `v_p` is the one of the model that runs, since it would
+        repeat the base
     """
+    model_v_p = _CONFIG.get_model().move_speed_mps
     config = ExperimentConfig(
         sports=run.sports,
         grid_size=rosfrsnrs0spu.HEATMAP_GRID_SIZE,
         n_samples=run.n_samples,
         speed_ratios=run.speed_ratios,
-        a_values={variant.name: variant.a_values for variant in run.variants},
+        a_values={
+            variant.name: variant.a_values
+            for variant in run.variants
+            if _VARIANTS[variant.name].v_p_mps != model_v_p
+        },
         scaling_a_values=run.scaling_a_values,
     )
     return config
@@ -1374,8 +1381,8 @@ def plot_threshold_bands(
 # Data of the paper's figure
 # #############################################################################
 
-# The `figures` directory of the paper, the same as for notebook 05.
-PAPER_FIGURES_DIR = rosfrsnrs0vsu.PAPER_FIGURES_DIR
+# The same directory as for notebook 05.
+get_figure_data_dir = rosfrsnrs0vsu.get_figure_data_dir
 
 
 def save_paper_figure_data(best_speeds: pd.DataFrame, out_dir: str) -> str:
@@ -1386,8 +1393,7 @@ def save_paper_figure_data(best_speeds: pd.DataFrame, out_dir: str) -> str:
     other shapes, so only their rows are saved.
 
     :param best_speeds: the rows of `find_best_speeds()` of the full run
-    :param out_dir: the `figures` directory of the paper, e.g.,
-        `PAPER_FIGURES_DIR`
+    :param out_dir: where to save it, e.g., from `get_figure_data_dir()`
     :return: the path of the file
     """
     _LOG.debug(hprint.to_str("out_dir"))

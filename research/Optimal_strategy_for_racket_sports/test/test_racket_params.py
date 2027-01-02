@@ -393,12 +393,13 @@ class TestDEFAULT_PLAYER(hunitest.TestCase):
 
     def test1(self) -> None:
         """
-        Test the preset DEFAULT_PLAYER parameters.
+        Test the preset DEFAULT_PLAYER parameters: the speed is the one of the
+        pong model.
         """
         # Prepare inputs.
         player = racket_params.DEFAULT_PLAYER
         # Prepare outputs.
-        expected = "reaction_time_s=0.2 move_speed_mps=1.5 contact_height_m=1.0"
+        expected = "reaction_time_s=0.2 move_speed_mps=3.0 contact_height_m=1.0"
         # Run test.
         actual = (
             f"reaction_time_s={player.reaction_time_s} "

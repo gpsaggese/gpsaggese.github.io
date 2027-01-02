@@ -10,6 +10,9 @@ Generate the paper figures that come from the code of the project.
   utils, with the seeds and the samples of its full run, which reproduce the
   maps saved in the notebook; it takes seconds, since it trains no agent
 
+Both figures are those of the model of the paper, `serve_landing` of
+`racket_config.yaml`, whatever model runs by default (#1251).
+
 Run from the root of the repo, in the container of the project, with
 `gymnasium` installed:
 > PYTHONPATH=.:helpers_root python3 \
@@ -29,7 +32,10 @@ import helpers.hdbg as hdbg
 
 import research.Optimal_strategy_for_racket_sports.notebooks.racket_sports_01_shot_probability_utils as rosfrsnrs0spu
 import research.Optimal_strategy_for_racket_sports.notebooks.racket_sports_06_rl_return_utils as rosfrsnrs0rru
-from research.Optimal_strategy_for_racket_sports import racket_params
+from research.Optimal_strategy_for_racket_sports import (
+    racket_config,
+    racket_params,
+)
 
 _LOG = logging.getLogger(__name__)
 
@@ -40,6 +46,10 @@ _LOG = logging.getLogger(__name__)
 
 # Directory of the paper figures, from the root of the repo.
 _FIGURES_DIR = "papers/Optimal_strategy_for_racket_sports/figures"
+
+# The model of the paper: player 1 at 1.5 m/s, and player 2 hits from where the
+# serve lands.
+_PAPER_MODEL = racket_config.get_racket_config().get_model("serve_landing")
 
 # Names of the players in the paper, for the labels of `plot_winner_heatmap()`.
 _PLAYER_NAMES = {"player 1": "server", "player 2": "returner"}
@@ -155,7 +165,7 @@ def _make_winner_heatmap_tennis() -> str:
         (0.5, 1.0),
         rosfrsnrs0spu.WINNER_BALL_SPEED_MPS["Tennis"],
         racket_params.DEFAULT_PLAYER.reaction_time_s,
-        racket_params.DEFAULT_PLAYER.move_speed_mps,
+        _PAPER_MODEL.move_speed_mps,
         court,
         n_x,
         n_y,
@@ -199,7 +209,13 @@ def _make_rl_maps_pickleball() -> str:
     _LOG.debug("Drawing the pickleball maps of the env")
     sport = racket_params.PICKLEBALL
     court = sport.court
-    env = rosfrsnrs0rru.build_env(sport)
+    env = rosfrsnrs0rru.build_env(
+        sport,
+        move_speed_mps=_PAPER_MODEL.move_speed_mps,
+        return_params=rosfrsnrs0spu.get_return_params(
+            sport.name, model=_PAPER_MODEL.name
+        ),
+    )
     config = rosfrsnrs0rru.get_experiment_config(True)
     n_side = config.n_serves_per_side
     serves = rosfrsnrs0rru.get_eval_serves(env, n_side, n_side)

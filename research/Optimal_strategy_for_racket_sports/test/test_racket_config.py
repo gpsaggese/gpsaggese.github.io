@@ -9,6 +9,7 @@ import research.Optimal_strategy_for_racket_sports.test.test_racket_config as ro
 import dataclasses
 import logging
 import os
+import unittest.mock as umock
 
 import helpers.hdbg as hdbg
 import helpers.hio as hio
@@ -60,6 +61,7 @@ class Test_load_racket_config1(hunitest.TestCase):
             [sport.name for sport in config.sports], ["Tennis", "Pickleball"]
         )
         self.assertEqual(config.sports[0].court.length_m, 23.77)
+        self.assertEqual(config.get_model().name, "pong")
         self.assertEqual(config.map_defaults.serve_name, "body-mid")
         self.assertEqual(config.notebook_06.policy, "MlpPolicy")
 
@@ -71,7 +73,7 @@ class Test_load_racket_config1(hunitest.TestCase):
         config = racket_config.load_racket_config()
         # Check outputs.
         with self.assertRaises(dataclasses.FrozenInstanceError):
-            config.player.move_speed_mps = 2.0
+            config.player.reaction_time_s = 0.1
         # Only tuples of values that cannot change have a hash.
         self.assertIsInstance(hash(config), int)
 
@@ -87,8 +89,8 @@ class Test_load_racket_config1(hunitest.TestCase):
         reduced = config.notebook_07.reduced
         self.assertEqual(reduced.scaling_a_values, full.scaling_a_values)
         self.assertEqual(reduced.n_samples, 2000)
-        self.assertEqual(len(full.variants), 11)
-        self.assertEqual(len(reduced.variants), 8)
+        self.assertEqual(len(full.variants), 12)
+        self.assertEqual(len(reduced.variants), 9)
 
     def test4(self) -> None:
         """
@@ -110,6 +112,8 @@ class Test_load_racket_config1(hunitest.TestCase):
         a_values: *a_one
       std0_double:
         a_values: *a_one
+      v_p_1.5:
+        a_values: *a_one
       v_p_3.0:
         a_values: *a_one
 """
@@ -124,7 +128,7 @@ class Test_load_racket_config1(hunitest.TestCase):
             [variant.name for variant in reduced.variants], ["base"]
         )
         self.assertEqual(reduced.variants[0].a_values, (0.0, 0.5, 1.0))
-        self.assertEqual(len(config.notebook_07.full.variants), 11)
+        self.assertEqual(len(config.notebook_07.full.variants), 12)
 
 
 # #############################################################################
@@ -195,7 +199,8 @@ class Test_load_racket_config2(hunitest.TestCase):
 
     def test6(self) -> None:
         """
-        Test sweeps without the default value of their variable.
+        Test sweeps without the default value of their variable; for the speed
+        of player 1, without the one of each model.
         """
         expected = "sweep_ball_speed_mps must have the default value"
         self.helper("20.0, 25.0, 30.0", "20.0, 30.0", expected)
@@ -204,6 +209,7 @@ class Test_load_racket_config2(hunitest.TestCase):
         self.helper(
             "[0.0, 0.5, 1.0, 1.5, 2.0,", "[0.0, 0.5, 1.0, 2.0,", expected
         )
+        self.helper("2.5, 3.0, 4.0, 5.0,", "2.5, 4.0, 5.0,", expected)
         expected = "sweep_t_r_s must have the default value"
         self.helper("[0.0, 0.1, 0.2, 0.3,", "[0.0, 0.1, 0.3,", expected)
         expected = "sweep_std_m must have the default value"
@@ -228,6 +234,68 @@ class Test_load_racket_config2(hunitest.TestCase):
         """
         self.helper("wide_short_slow:", "wide_short:", "wide_short_slow")
 
+    def test9(self) -> None:
+        """
+        Test the models: one that does not exist, a wrong place for player 2, a
+        player 1 who does not move, and a switch that is not true or false.
+        """
+        self.helper("model: {value: ", "model: {value: no_", "Unknown model")
+        self.helper(
+            "at: {value: contact_y,",
+            "at: {value: net,",
+            "Unknown `player2_hits_at`",
+        )
+        self.helper(
+            "move_speed_mps: {value: 3.0,",
+            "move_speed_mps: {value: 0.0,",
+            "move_speed_mps must be positive",
+        )
+        self.helper(
+            "second_bounce: {value: false,",
+            "second_bounce: {value: 0,",
+            "Wrong type in 'models.pong.second_bounce'",
+        )
+
+    def test10(self) -> None:
+        """
+        Test a contact point inside the court or on the baseline, in each sport.
+        """
+        expected = "`contact_y_m` must be behind the baseline"
+        self.helper("value: 12.9,", "value: 11.885,", expected)
+        self.helper("value: 7.6,", "value: 6.705,", expected)
+
+    def test11(self) -> None:
+        """
+        Test a bounce that keeps no speed, or gives more speed.
+        """
+        for old, name in (
+            ("bounce_restitution: {value: 0.75,", "bounce_restitution"),
+            ("bounce_restitution: {value: 0.64,", "bounce_restitution"),
+            ("  speed_ratio: {value: 0.6,", "speed_ratio"),
+        ):
+            start = old[: old.index("value: ")]
+            self.helper(old, f"{start}value: 0.0,", f"{name} must be positive")
+            self.helper(old, f"{start}value: 1.01,", "does not add speed")
+        self.helper(
+            "peak_height_net_ratio: {value: 1.5,",
+            "peak_height_net_ratio: {value: -1.5,",
+            "peak_height_net_ratio must be positive",
+        )
+
+    def test12(self) -> None:
+        """
+        Test the runs of the middle loss: no speed of a model, no whole half, and
+        no samples.
+        """
+        self.helper(
+            "[1.0, 1.5, 2.0, 2.5, 3.0, 3.5,",
+            "[1.0, 1.5, 2.0, 2.5, 3.5,",
+            "v_p_mps must have the default value",
+        )
+        self.helper("[0.0, 3.0, 3.5, 4.0]", "[3.0, 3.5]", "keep the whole half")
+        self.helper("[5000, 20000]", "[20000, 5000]", "n_samples must increase")
+        self.helper("[5000, 20000]", "[0, 5000]", "Not enough samples")
+
 
 # #############################################################################
 # Test_get_racket_config
@@ -239,15 +307,69 @@ class Test_get_racket_config(hunitest.TestCase):
     Test `get_racket_config()`.
     """
 
+    def helper(self, model: str) -> racket_config.RacketConfig:
+        """
+        Get the parameters with a value of `RACKET_MODEL`, without the cache.
+
+        :param model: value of the environment variable
+        :return: the parameters
+        """
+        env = {racket_config.MODEL_ENV_VAR: model}
+        with umock.patch.dict(os.environ, env):
+            config: racket_config.RacketConfig = (
+                racket_config.get_racket_config.__wrapped__()
+            )
+        return config
+
     def test1(self) -> None:
         """
-        Test that all the code shares the parameters of `racket_config.yaml`.
+        Test that all the code shares the same parameters, and that they are
+        those of `racket_config.yaml`, for the model that runs.
         """
+        # Prepare outputs.
+        expected = racket_config.load_racket_config()
+        model = os.environ.get(racket_config.MODEL_ENV_VAR, "")
+        if model:
+            expected = dataclasses.replace(expected, model=model)
         # Run test.
         actual = racket_config.get_racket_config()
         # Check outputs.
-        self.assertEqual(actual, racket_config.load_racket_config())
+        self.assertEqual(actual, expected)
         self.assertIs(actual, racket_config.get_racket_config())
+
+    def test2(self) -> None:
+        """
+        Test that `RACKET_MODEL` chooses the model, and nothing else changes.
+        """
+        # Prepare inputs.
+        file_config = racket_config.load_racket_config()
+        # Run test and check outputs.
+        for model in ("pong", "serve_landing"):
+            with self.subTest(model=model):
+                config = self.helper(model)
+                self.assertEqual(config.get_model().name, model)
+                self.assertEqual(
+                    dataclasses.replace(config, model=file_config.model),
+                    file_config,
+                )
+
+    def test3(self) -> None:
+        """
+        Test that an empty `RACKET_MODEL` is the same as none.
+        """
+        # Run test and check outputs.
+        self.assertEqual(self.helper(""), racket_config.load_racket_config())
+
+    def test4(self) -> None:
+        """
+        Test that an unknown `RACKET_MODEL` fails, and names the models.
+        """
+        # Run test.
+        with self.assertRaises(AssertionError) as cm:
+            self.helper("ping")
+        # Check outputs.
+        self.assertIn("Unknown model", str(cm.exception))
+        self.assertIn("serve_landing", str(cm.exception))
 
 
 # #############################################################################
@@ -290,3 +412,25 @@ class TestRacketConfig(hunitest.TestCase):
             serve.get_xy("body-middle", "deuce")
         with self.assertRaises(AssertionError):
             serve.get_xy("body-mid", "left")
+        with self.assertRaises(AssertionError):
+            config.get_model("ping")
+
+    def test3(self) -> None:
+        """
+        Test the 2 models: the speed of player 1, where player 2 hits, and no
+        play after the bounce.
+        """
+        # Prepare inputs.
+        config = racket_config.get_racket_config()
+        # Prepare outputs.
+        expected = [
+            ("pong", 3.0, "contact_y", False),
+            ("serve_landing", 1.5, "serve_landing", False),
+        ]
+        # Run test.
+        actual = [
+            dataclasses.astuple(config.get_model(name))
+            for name in ("pong", "serve_landing")
+        ]
+        # Check outputs.
+        self.assertEqual(actual, expected)

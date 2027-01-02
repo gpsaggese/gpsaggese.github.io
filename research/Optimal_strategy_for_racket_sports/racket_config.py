@@ -6,6 +6,8 @@ Parameters of the racket sports models and of the notebooks, from one file.
   which values make sense
 - `racket_config_loader.py` reads the file; only `load_racket_config()` calls it
 - The rest of the code gets the parameters from `get_racket_config()`
+- `RacketConfig.get_model()` is the model that runs: the one of the file, or the
+  one that the environment variable `RACKET_MODEL` names
 
 Import as:
 
@@ -36,6 +38,15 @@ SERVE_NAMES = tuple(f"{x}-{y}" for x in _SERVE_X_NAMES for y in _SERVE_Y_NAMES)
 _SIDES = ("deuce", "ad")
 # Shapes of the spread as a function of the ball speed, for notebook 07.
 SPREAD_SHAPES = ("linear", "knee", "parabola", "one_sided_parabola")
+
+# Where player 2 hits the return: on the line of the serve at `contact_y_m` of the
+# sport, or where the serve lands.
+HIT_AT_CONTACT_Y = "contact_y"
+HIT_AT_SERVE_LANDING = "serve_landing"
+
+# Environment variable with the name of the model that runs, instead of the one
+# of the file.
+MODEL_ENV_VAR = "RACKET_MODEL"
 
 # Settings of the speed scaling check of notebook 05 whose serve is
 # `ratio_check_serve_x_m` and `ratio_check_serve_y_m` of the sport.
@@ -214,6 +225,11 @@ class SportConfig:
     ball_speed_mps: float
     # Height of the ball at the serve, for the trajectory model.
     serve_contact_height_m: float
+    # Distance from the net where player 2 hits the return, unless the model
+    # hits from where the serve lands.
+    contact_y_m: float
+    # Vertical speed after the bounce over the one before, `e`.
+    bounce_restitution: float
     serve: ServeConfig
     # Cells of the `P(winner)` map, across and along player 1's half.
     grid_n_x: int
@@ -238,6 +254,15 @@ class SportConfig:
             "grid_n_x",
             "grid_n_y",
             "rl_grid_step_m",
+            "bounce_restitution",
+        )
+        hdbg.dassert_lte(
+            self.bounce_restitution, 1, "The bounce does not add speed"
+        )
+        hdbg.dassert_lt(
+            self.court.length_m / 2,
+            self.contact_y_m,
+            "`contact_y_m` must be behind the baseline",
         )
         _dassert_increasing(self, "sweep_ball_speed_mps")
         hdbg.dassert_eq(
@@ -265,13 +290,57 @@ class SportConfig:
 
 
 @dataclasses.dataclass(frozen=True)
+class ModelConfig:
+    """
+    Named model of the return of serve.
+    """
+
+    name: str
+    # Speed of player 1 after the reaction.
+    move_speed_mps: float
+    # `HIT_AT_CONTACT_Y` or `HIT_AT_SERVE_LANDING`.
+    player2_hits_at: str
+    # Whether player 1 can also meet the ball after its bounce.
+    second_bounce: bool
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        _dassert_positive(self, "move_speed_mps")
+        hdbg.dassert_in(
+            self.player2_hits_at,
+            (HIT_AT_CONTACT_Y, HIT_AT_SERVE_LANDING),
+            "Unknown `player2_hits_at`",
+        )
+
+
+@dataclasses.dataclass(frozen=True)
+class BounceConfig:
+    """
+    The return after its bounce, the same for every sport.
+    """
+
+    # Peak height of the return over the net height at the center.
+    peak_height_net_ratio: float
+    # Horizontal speed after the bounce over the one before, `c`.
+    speed_ratio: float
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        _dassert_positive(self, "peak_height_net_ratio", "speed_ratio")
+        hdbg.dassert_lte(self.speed_ratio, 1, "The bounce does not add speed")
+
+
+@dataclasses.dataclass(frozen=True)
 class PlayerConfig:
     """
-    How player 1 moves, and where a player hits the ball.
+    How fast player 1 reacts, and at which height a player hits the ball.
     """
 
     reaction_time_s: float
-    move_speed_mps: float
     contact_height_m: float
 
     def __post_init__(self) -> None:
@@ -279,7 +348,7 @@ class PlayerConfig:
         Validate the values.
         """
         _dassert_non_negative(self, "reaction_time_s")
-        _dassert_positive(self, "move_speed_mps", "contact_height_m")
+        _dassert_positive(self, "contact_height_m")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -440,6 +509,30 @@ class RandomCheckConfig:
 
 
 @dataclasses.dataclass(frozen=True)
+class MiddleLossConfig:
+    """
+    What the middle of the half loses against the best target.
+    """
+
+    v_p_mps: Tuple[float, ...]
+    # Smallest distance of the targets from the net.
+    min_depth_m: Tuple[float, ...]
+    # The last number of samples and the first seed give the main tables.
+    n_samples: Tuple[int, ...]
+    seeds: Tuple[int, ...]
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        _dassert_increasing(self, "v_p_mps", "min_depth_m", "n_samples", "seeds")
+        hdbg.dassert_lt(0, self.n_samples[0], "Not enough samples")
+        hdbg.dassert_eq(
+            self.min_depth_m[0], 0.0, "The first depth must keep the whole half"
+        )
+
+
+@dataclasses.dataclass(frozen=True)
 class SensitivityRunConfig:
     """
     How much of notebook 05 to run.
@@ -491,6 +584,7 @@ class SensitivityConfig:
     # Speed grid, next to the ratios of the run.
     speed_grid_v_p_mps: Tuple[float, ...]
     speed_grid_t_r_s: Tuple[float, ...]
+    middle_loss: MiddleLossConfig
     full: SensitivityRunConfig
     reduced: SensitivityRunConfig = dataclasses.field(metadata=_REDUCED)
 
@@ -736,6 +830,10 @@ class RacketConfig:
     All the parameters.
     """
 
+    # Name of the model that runs.
+    model: str
+    models: Tuple[ModelConfig, ...]
+    bounce: BounceConfig
     gravity_mps2: float
     sports: Tuple[SportConfig, ...]
     player: PlayerConfig
@@ -751,6 +849,8 @@ class RacketConfig:
         Validate what one section uses and another one defines.
         """
         _dassert_positive(self, "gravity_mps2")
+        # Also checks that the model exists.
+        self.get_model()
         sports = [sport.name for sport in self.sports]
         threshold = self.notebook_07.threshold
         hdbg.dassert_in(threshold.seed_sport, sports)
@@ -776,10 +876,28 @@ class RacketConfig:
             )
         defaults = self.map_defaults
         sweeps = self.notebook_05
-        _dassert_has_default(sweeps, "sweep_v_p_mps", self.player.move_speed_mps)
+        for model in self.models:
+            _dassert_has_default(sweeps, "sweep_v_p_mps", model.move_speed_mps)
+            _dassert_has_default(
+                sweeps.middle_loss, "v_p_mps", model.move_speed_mps
+            )
         _dassert_has_default(sweeps, "sweep_t_r_s", self.player.reaction_time_s)
         _dassert_has_default(sweeps, "sweep_std_m", defaults.std_x2_m)
         _dassert_has_default(sweeps, "sweep_std_m", defaults.std_y2_m)
+
+    def get_model(self, name: str = "") -> ModelConfig:
+        """
+        Get a model of the return.
+
+        :param name: name of the model, e.g., "serve_landing"; empty for the one
+            that runs
+        :return: the model
+        """
+        _LOG.debug(hprint.to_str("name"))
+        models = {model.name: model for model in self.models}
+        name = name or self.model
+        hdbg.dassert_in(name, models, "Unknown model")
+        return models[name]
 
     def get_sport(self, name: str) -> SportConfig:
         """
@@ -815,12 +933,16 @@ def load_racket_config(*, file_name: str = "") -> RacketConfig:
 @functools.lru_cache(maxsize=None)
 def get_racket_config() -> RacketConfig:
     """
-    Get the parameters of `racket_config.yaml`.
+    Get the parameters of `racket_config.yaml`, for the model that runs.
 
-    The file is read once per process, so restart the kernel of a notebook
-    after a change of the file.
+    The file and `RACKET_MODEL` are read once per process, so restart the kernel
+    of a notebook after a change of either.
 
     :return: the parameters
     """
     config = load_racket_config()
+    model = os.environ.get(MODEL_ENV_VAR, "")
+    if model:
+        config = dataclasses.replace(config, model=model)
+    _LOG.debug("The model that runs is '%s'", config.model)
     return config

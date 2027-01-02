@@ -3,15 +3,16 @@ Utilities for the `racket_sports_09_bounce_sensitivity` notebook.
 
 A sensitivity study of the Milestone 2 model (#1235): does "aim for the middle"
 survive if player 1 can play the ball after the bounce, and if player 2 hits the
-return from near the baseline? The default model does not change: every map
-starts from the functions of `racket_sports_01_shot_probability_utils`, and the
-2 additions are off by default.
+return from near the baseline? Every map starts from the model before #1251, with
+the 2 additions off: `serve_landing` in `racket_config.yaml`, called the current
+model or today's here, whatever model runs. The contact point at 3 m/s is now the
+default model, `pong`.
 
 - Player 1 after the bounce: the ball goes on in the same direction at
   `c * v_b`, and player 1 can meet it at any point of that path, for a time
-  `t_b` after the landing: `compute_meeting_time()`
+  `t_b` after the landing: `compute_meeting_time()` of the notebook 01 utils
 - Player 2's contact point: a point on the line of the serve, past its bounce:
-  `compute_contact_point()`
+  `compute_contact_point()` of the notebook 01 utils
 - `t_b` is either fixed, for the sweeps, or computed for each sample from its
   own flight time, for the results: `compute_second_bounce_time()`
 
@@ -68,44 +69,6 @@ def init_loggers(notebook_log: logging.Logger) -> None:
 # #############################################################################
 
 
-def compute_contact_point(
-    serve_xy: Tuple[float, float],
-    side: str,
-    contact_y_m: Optional[float],
-    court: racket_params.CourtGeometry,
-) -> Tuple[float, float]:
-    """
-    Find where player 2 hits the return.
-
-    The serve goes in a straight line from the server through its landing point
-    `(x1, y1)`, and on past the bounce. Player 2 hits it on that line, at the
-    distance `contact_y_m` from the net.
-
-    :param serve_xy: where the serve lands, `(x1, y1)`, e.g., `(-2.1, 3.2)`
-    :param side: "deuce" or "ad", the side the server serves from
-    :param contact_y_m: distance of the contact point from the net in meters,
-        at least `y1`; `None` for the current model, where player 2 hits from
-        the landing point of the serve
-    :param court: court geometry, e.g., `racket_params.TENNIS.court`
-    :return: the contact point, e.g., `(-3.74, 12.9)` for the tennis default
-        serve and a contact point about 1 m behind the baseline
-    """
-    _LOG.debug(hprint.to_str("serve_xy side contact_y_m court"))
-    contact_xy = serve_xy
-    if contact_y_m is not None:
-        x1, y1 = serve_xy
-        hdbg.dassert_lte(
-            y1, contact_y_m, "Player 2 hits the serve after its bounce"
-        )
-        # The stance of the server of the notebook 01 widget, so that the line
-        # of the serve is the one that the widget draws.
-        server_x, server_y = rosfrsnrs0spu._get_server_xy(side, court)
-        slope = (x1 - server_x) / (y1 - server_y)
-        contact_xy = (x1 + slope * (contact_y_m - y1), contact_y_m)
-    _LOG.debug("return=%s", contact_xy)
-    return contact_xy
-
-
 def compute_second_bounce_time(
     flight_time_s: np.ndarray, restitution: float, contact_height_m: float
 ) -> np.ndarray:
@@ -141,93 +104,6 @@ def compute_second_bounce_time(
     return second_bounce_s
 
 
-def compute_meeting_time(
-    player_xy: Tuple[float, float],
-    contact_xy: Tuple[float, float],
-    x: np.ndarray,
-    y: np.ndarray,
-    flight_time_s: np.ndarray,
-    reaction_time_s: float,
-    move_speed_mps: float,
-    bounce_speed_mps: float,
-) -> np.ndarray:
-    """
-    Compute how long after the landing player 1 can first meet each return.
-
-    After landing at `(X, Y)`, the ball goes on along its line at `w = c * v_b`,
-    so `s` seconds later it is at `P(s) = (X, Y) + w s u`, with `u` the
-    direction of the return. Player 1 can meet it there if:
-    ```
-    distance(player_xy, P(s)) <= v_p * max(0, T + s - t_r)
-    ```
-    The meeting time is the smallest `s >= 0` for which this holds. A return is
-    then reached within a time `t_b` after the bounce if its meeting time is at
-    most `t_b`, so one call covers every `t_b`.
-
-    - `s = 0` is the rule of the current model, taken from
-      `compute_is_reached()` itself: with `t_b = 0` the 2 agree exactly
-    - Otherwise both sides are squared, which gives a quadratic equation in the
-      time since player 1 started to run (or since the landing, if later)
-    - `v_p` is constant from the end of the reaction, with no acceleration
-
-    :param player_xy: where player 1 stands
-    :param contact_xy: where player 2 hits the return
-    :param x: landing `x` of each sample in meters, any shape
-    :param y: landing `y` of each sample, same shape as `x`
-    :param flight_time_s: flight time `T` of each sample in seconds
-    :param reaction_time_s: reaction time `t_r` of player 1 in seconds
-    :param move_speed_mps: running speed `v_p` of player 1 in m/s
-    :param bounce_speed_mps: speed of the ball after the bounce, `c * v_b`
-    :return: meeting time of each sample in seconds, same shape as `x`: 0 if
-        player 1 is at the landing point in time, `inf` if they never meet the
-        ball
-    """
-    _LOG.debug(
-        hprint.to_str(
-            "player_xy contact_xy reaction_time_s move_speed_mps"
-            " bounce_speed_mps"
-        )
-    )
-    hdbg.dassert_lte(0, bounce_speed_mps, "The ball does not go backward")
-    # The rule of the current model; it also checks the inputs.
-    is_reached = rosfrsnrs0spu.compute_is_reached(
-        player_xy, x, y, flight_time_s, reaction_time_s, move_speed_mps
-    )
-    # Direction of the return, from player 2 to the landing point.
-    dx = x - contact_xy[0]
-    dy = y - contact_xy[1]
-    dist_m = np.hypot(dx, dy)
-    hdbg.dassert_lt(0, dist_m.min(), "A return cannot land where it is hit")
-    # Player 1 cannot move before the reaction ends, so start the search there
-    # if the ball has already landed: `start_s` seconds after the landing.
-    start_s = np.maximum(0.0, reaction_time_s - flight_time_s)
-    reach_m = move_speed_mps * np.maximum(0.0, flight_time_s - reaction_time_s)
-    # Ball position at the start, relative to player 1, and its velocity.
-    vel_x = bounce_speed_mps * dx / dist_m
-    vel_y = bounce_speed_mps * dy / dist_m
-    rel_x = x + vel_x * start_s - player_xy[0]
-    rel_y = y + vel_y * start_s - player_xy[1]
-    # `a tau^2 + b tau + d <= 0`, with `tau` the time since the start.
-    a = bounce_speed_mps**2 - move_speed_mps**2
-    b = 2 * (rel_x * vel_x + rel_y * vel_y - reach_m * move_speed_mps)
-    d = rel_x**2 + rel_y**2 - reach_m**2
-    discriminant = b**2 - 4 * a * d
-    # Smallest positive root, in the form that also covers `a <= 0`: a ball
-    # slower than player 1, or as fast.
-    denominator = -b + np.sqrt(np.maximum(0.0, discriminant))
-    has_root = (discriminant >= 0) & (denominator > 0)
-    tau = np.full(x.shape, np.inf)
-    np.divide(2 * d, denominator, out=tau, where=has_root)
-    # Not reached at the landing means strictly later, even when rounding puts
-    # the root at 0: `t_b = 0` stays the current model.
-    tau = np.where(d <= 0, 0.0, tau)
-    tiny = np.finfo(float).tiny
-    meeting_time_s: np.ndarray = np.where(
-        is_reached, 0.0, np.maximum(start_s + tau, tiny)
-    )
-    return meeting_time_s
-
-
 # #############################################################################
 # Settings
 # #############################################################################
@@ -238,7 +114,7 @@ _SPORTS = {
     for sport in (racket_params.TENNIS, racket_params.PICKLEBALL)
 }
 
-# Speeds of player 1 in m/s. 1.5 is the default of the model; 3 and 5 are
+# Speeds of player 1 in m/s. 1.5 is the model before #1251; 3 and 5 are
 # assumptions, see the notebook for the peak speeds that bracket them.
 V_P_VALUES = (1.5, 3.0, 5.0)
 
@@ -289,7 +165,13 @@ def get_bounce_settings(sport_name: str, **update: Any) -> Dict[str, Any]:
         - `h`: height of player 2's contact point in meters
     """
     _LOG.debug(hprint.to_str("sport_name update"))
-    settings: Dict[str, Any] = rosfrsnrs0vsu.get_default_settings(sport_name)
+    # By name: this study starts from the model before #1251, whatever model runs.
+    settings: Dict[str, Any] = rosfrsnrs0vsu.get_default_settings(
+        sport_name, model="serve_landing"
+    )
+    # Here `t_b` is not a setting of the returns: `compute_bounce_map()` takes
+    # it.
+    del settings["t_b"]
     settings["contact_y"] = None
     settings["c"] = BOUNCE_SPEED_RATIO
     settings["e"] = RESTITUTION[sport_name]
@@ -363,14 +245,7 @@ def make_targets(
     grid = racket_scoring.make_target_grid(region, n_x, n_y)
     grid.insert(0, "kind", "grid")
     center_y = -court.length_m / 4
-    # A cell touches the center if the center is inside it or on its edge.
-    tol = 1e-9
-    grid["is_middle"] = (
-        (grid["x_min"] <= tol)
-        & (grid["x_max"] >= -tol)
-        & (grid["y_min"] <= center_y + tol)
-        & (grid["y_max"] >= center_y - tol)
-    )
+    grid["is_middle"] = rosfrsnrs0vsu.find_middle_cells(grid, court)
     grid["is_near_net"] = grid["y_m"] > -NEAR_NET_M
     # The center line and the center are extra targets, never part of the best
     # region.
@@ -450,13 +325,13 @@ def simulate_returns(settings: Dict[str, Any]) -> ReturnSamples:
         settings["seed"],
     )
     # The flight starts where player 2 hits the ball.
-    contact_xy = compute_contact_point(
+    contact_xy = rosfrsnrs0spu.compute_contact_point(
         serve_xy, settings["side"], settings["contact_y"], court
     )
     flight_time_s = rosfrsnrs0spu.compute_flight_time(
         contact_xy, x, y, settings["ball_speed"]
     )
-    meeting_time_s = compute_meeting_time(
+    meeting_time_s = rosfrsnrs0spu.compute_meeting_time(
         rosfrsnrs0spu.get_player1_xy(court),
         contact_xy,
         x,

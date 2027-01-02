@@ -44,22 +44,22 @@ print("stable-baselines3 version: ", stable_baselines3.__version__)
 # %load_ext autoreload
 # %autoreload 2
 
-import functools
-import inspect
-import logging
+import functools  # noqa: E402
+import inspect  # noqa: E402
+import logging  # noqa: E402
 
-import gymnasium as gym
-import numpy as np
-import pandas as pd
-import stable_baselines3 as sb3
-from gymnasium.utils.env_checker import check_env
+import gymnasium as gym  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+import stable_baselines3 as sb3  # noqa: E402
+from gymnasium.utils.env_checker import check_env  # noqa: E402
 
 # %%
-import helpers.hintrospection as hintros
-import helpers.hnotebook as hnotebook
+import helpers.hintrospection as hintros  # noqa: E402
+import helpers.hnotebook as hnotebook  # noqa: E402
 
-from research.Optimal_strategy_for_racket_sports import racket_params
-from research.Optimal_strategy_for_racket_sports.notebooks import (
+from research.Optimal_strategy_for_racket_sports import racket_params  # noqa: E402
+from research.Optimal_strategy_for_racket_sports.notebooks import (  # noqa: E402
     racket_sports_06_rl_return_utils as utils,
 )
 
@@ -127,6 +127,8 @@ print(inspect.getsource(utils.ReturnEnv))
 # **Goal**
 # - Build one env per sport with the Milestone 2 defaults, and read the task from
 #   the spaces
+#   - The defaults are those of the model of `racket_config.yaml`: `pong`, where
+#     player 1 runs at 3 m/s and player 2 hits from behind the baseline
 
 # %%
 # Build one env per sport, with the Milestone 2 grid and ball speed.
@@ -144,7 +146,8 @@ for name, env in envs.items():
 # - Read the action spaces
 #   - Observe 150 targets in tennis and 90 in pickleball: the grids of Milestone 2
 # - Read the bounds of the observation space
-#   - Observe 3 points, player 1, player 2, and the serve, each bounded by the court
+#   - Observe 3 points, player 1, player 2, and the serve, each bounded by the court;
+#     the bounds of player 2 also hold the points behind the baseline where they hit
 
 # %% [markdown]
 # ## Cell 1.3: Play One Point
@@ -178,8 +181,8 @@ for label, action in targets.items():
 # **Guided usage**
 # - Change `seed`
 #   - Observe the middle target stay a winner for every seed, while the target in
-#     front of player 1 wins about half the time: about a third of its returns
-#     land out past the baseline, and a fifth are reached
+#     front of player 1 wins about 1 time in 20: about a third of its returns land
+#     out past the baseline, and player 1 reaches almost all the others
 # - Read `terminated` and `truncated`
 #   - Observe that one shot ends the point as terminated, not truncated
 
@@ -247,6 +250,8 @@ for name in envs:
 # **Guided usage**
 # - Read the top targets of tennis
 #   - Observe several targets at the same winner probability: a plateau
+# - Read the top targets of pickleball
+#   - Observe them on both sides of the center line, 2.3 m from the net
 # - Set `RUN_FULL_SIMS = True` in Cell 0.1 and rerun
 #   - Observe 9 serves per sport instead of the middle one, in about 1 hour
 
@@ -288,7 +293,9 @@ for sport in sports:
 # %% [markdown]
 # **Guided usage**
 # - Compare the 2 sports
-#   - Observe a large best region in tennis and a small one in pickleball
+#   - Observe a large best region in tennis, around the middle of the half, and a
+#     small one in pickleball, a strip 2.3 m from the net across the center line
+#   - With 5 times the samples, in Cell 3.2, only the cells to the side are left
 
 # %% [markdown]
 # **Implementation** `utils.plot_heatmaps(heatmaps, court, serve_xy, targets_xy=(),
@@ -327,8 +334,8 @@ for name in envs:
 # %% [markdown]
 # **Guided usage**
 # - Compare with Cell 2.1
-#   - Observe top targets with a winner probability at or close to 1 in both maps,
-#     on different cells: both maps have a plateau of near ties
+#   - Observe top targets with a winner probability of 1 in tennis, a plateau of
+#     ties, and of 0.97 to 0.98 in pickleball, on different cells in the 2 maps
 
 # %% [markdown]
 # **Implementation** `utils.compute_m2_heatmap(env, serve_xy, n_samples, seed)`
@@ -386,14 +393,14 @@ for sport in sports:
 # %% [markdown]
 # **Guided usage**
 # - Read the `spearman` column
-#   - Observe a rank correlation above 0.95, the threshold of #713
+#   - Observe a rank correlation of 0.990 or more, above 0.95, the threshold of #713
 # - Compare the 2 region sizes
-#   - Observe a larger region for the brute force, which has fewer samples per cell
+#   - Observe a larger region for the brute force, which has fewer samples per cell:
+#     32 to 33 cells against 27 in tennis, and 8 to 9 against 1 to 2 in pickleball
 # - Read `env_best_in_m2_region` and `m2_best_in_env_region`
-#   - Observe `True` for both, except `env_best_in_m2_region` on the 3 short
-#     pickleball serves: there the highest cell of the brute force ties with the
-#     best of Milestone 2, and is 0.2 points (2.1 to 2.3 standard errors) below it in
-#     Milestone 2, just outside its 2 standard error region
+#   - Observe `True` for both, except `env_best_in_m2_region` on the wide and short
+#     pickleball serve: there the highest cell of the brute force is 1.1 points below
+#     the best of Milestone 2, whose region is 1 cell
 
 # %% [markdown]
 # **Implementation** `utils.compare_heatmaps(env_heatmap, m2_heatmap)`
@@ -458,8 +465,11 @@ print("policy=", models[("Tennis", config.seeds[0])].policy)
 #
 # **Goal**
 # - Train each agent on random serves for the budget of the config: 50k steps in
-#   the reduced run, 75k in the full run, before PPO starts to drift on a reward
-#   that is almost always 1 (#713, Phase 2)
+#   the reduced run, 75k in the full run
+#   - The budget was chosen with the model `serve_landing`, where PPO started to
+#     drift after about 100k steps on a reward that is almost always 1 (#713, Phase
+#     2)
+#   - The drift was not tested with `pong`
 
 # %%
 # Train each agent in place.
@@ -474,7 +484,8 @@ for (name, seed), model in models.items():
 # %% [markdown]
 # **Guided usage**
 # - Read the mean reward of the last points
-#   - Observe a value close to the best winner probability of Part 3
+#   - Observe a value close to the best winner probability of Part 3: 1.000 in
+#     tennis, and 0.97 to 0.99 in pickleball
 
 # %% [markdown]
 # ## Cell 4.3: Score the Agents on the Serves
@@ -493,6 +504,7 @@ for (name, seed), model in models.items():
 #     - `expected_regret_points`: the same for the policy, which plays each cell
 #       with its probability
 #     - `random_regret_points`: the same for a uniformly random target
+
 
 # %%
 # Map an observation in meters to the action probabilities of `model`, with the
@@ -520,8 +532,12 @@ display(results.round(4))
 # %% [markdown]
 # **Guided usage**
 # - Compare `expected_regret_points` with `random_regret_points`
-#   - Observe less than 1 point for every run, against 11 to 21 points for a random
-#     target
+#   - Observe at most 0.4 points in tennis and 1.2 in pickleball, against 16.7 to
+#     17.4 and 35.2 to 37.1 points for a random target
+# - Read `x_m` and `y_m`, the greedy cell
+#   - Tennis: observe cells around the middle, at most 1.2 m from the center line
+#   - Pickleball: observe a target 1.4 m from the center line and 2.3 m from the net,
+#     on either side
 # - Read `top_prob`
 #   - Observe that the policy is still spread: its greedy cell gets a fraction of
 #     the probability, so `expected_regret_points` is the fairer summary
@@ -559,7 +575,8 @@ print(
 # %% [markdown]
 # **Guided usage**
 # - Read `strict_pass` and `pass_1_point`
-#   - Observe whether a miss of the strict rule is a near miss, within 1 point
+#   - Observe `True` for both in every run: the 54 greedy cells are in the best
+#     region
 
 # %% [markdown]
 # **Implementation** `utils.summarize_pass_rule(results)`
@@ -610,17 +627,27 @@ for sport in sports:
 # %% [markdown]
 # **Guided usage**
 # - Find the purple crosses on the pickleball maps
-#   - Observe them inside the black outline of the best region
+#   - Observe them inside the black outline of the best region, to the side of the
+#     center line
 
 # %% [markdown]
 # ## Conclusion
 #
-# - The env matches Milestone 2 on 9 serves per sport: Spearman 0.98 in tennis and
-#   0.99 in pickleball, and each map's best cell is in the other's best region on 15
-#   of 18 serves; the 3 misses are ties within sampling noise (0.2 points)
-# - PPO's expected regret is under 0.8 points on all 6 runs, against 11 to 21 points
-#   for a random target
-# - The strict rule, every greedy cell in the Milestone 2 region, passed 4 of 6 runs;
-#   seed 5 failed in both sports
-# - Why: on the flat plateau the policy spreads over tied cells, so its top cell is
-#   fragile
+# - The env matches Milestone 2 on 9 serves per sport: Spearman 0.990 to 0.991 in
+#   tennis and 0.995 to 0.997 in pickleball
+#   - Each map's best cell is in the other's best region on 17 of 18 serves; the
+#     miss, the wide and short pickleball serve, is 1.1 points below the best
+# - PPO passes the strict rule on 6 of 6 runs: its 54 greedy cells are all in the
+#   Milestone 2 region
+#   - Scored again on maps with 10 times the samples, 52 of 54 are: the region
+#     shrinks to 1 cell on 2 pickleball serves, where seed 3 loses at most 0.3 points
+# - PPO's expected regret is at most 0.4 points in tennis and 1.2 in pickleball,
+#   against 16.7 to 17.4 and 35.2 to 37.1 points for a random target
+# - PPO finds where to aim from the reward only
+#   - Tennis: around the middle of the half
+#   - Pickleball: the side, 1.4 m from the center line and 2.3 m from the net; the
+#     side is a result and the depth is not, since the model has no net
+# - What changed from `serve_landing`, the model of the paper: player 1 runs at 3 m/s
+#   instead of 1.5 and has more time, so they cover the middle in pickleball
+#   - The best region is smaller, and its cells differ more from the others
+# - Not tested: the drift of PPO after about 100k steps, seen with `serve_landing`

@@ -190,6 +190,8 @@
     stays at the center of the baseline, `(0, -L/2)`
   - Player 2 stands at the serve landing point (`x1`, `y1`) and aims at
     (`x2`, `y2`); the return lands with the same 2D Gaussian as Milestone 1
+    - Changed in #1251: by default player 2 hits from behind the baseline, on the
+      line of the serve
   - Flight time: for each sampled landing point $(X, Y)$, $T_f$ is the distance
     from (`x1`, `y1`) to $(X, Y)$ divided by the ball speed (a widget)
     - Why: the aim point is a latent variable, while the landing point is where
@@ -202,6 +204,8 @@
     probabilities (GP on #690)
   - Defaults: ball speed 25 m/s for tennis and 12 m/s for pickleball,
     $t_r = 0.2$ s, $v_p = 1.5$ m/s, each with a slider
+    - Changed in #1251: $v_p = 3$ m/s by default, a running speed chosen by GP, an
+      assumption
   - A heatmap of the winner probability over every target (`x2`, `y2`) on player
     1's half, with the best target marked, for tennis and pickleball
   - Code: new functions in
@@ -224,7 +228,9 @@
     - **Settings string**: the comments panel and a copyable line under the
       figure list every setting, e.g., `sport=Tennis side=deuce x1=-2.1 y1=3.2
       std_x2=0.5 std_y2=1.0 ball_speed=25.0 t_r=0.2 v_p=1.5 seed=1 n_x=10 n_y=15
-      n_samples=5000`, so a result in the Gdoc can be reproduced exactly
+      n_samples=5000`, so a result in the Gdoc can be reproduced exactly; since
+      #1251 it ends with `contact_y`, `t_b`, and `c`, where player 2 hits and the
+      play after the bounce
       ([GP on #694](https://github.com/gpsaggese/gpsaggese.github.io/issues/694#issuecomment-6336301932))
     - **Bounce ignored**: player 1 must reach the landing point by the time the
       ball lands; the bounce is a 3D effect, and the 2D approximation is good
@@ -233,32 +239,49 @@
     - **Spread independent of ball speed**: kept as a first approximation, so in
       this model hitting as fast as possible always looks best; GP filed
       [#723](https://github.com/gpsaggese/gpsaggese.github.io/issues/723)
-  - Finding: with the defaults, the best return is the middle of player 1's half,
-    not a spot near the lines
-    - Player 1 covers only about 0.6 m in tennis: a return landing next to them
-      flies about 15 m in 0.61 s at 25 m/s, and $1.5 \cdot (0.61 - 0.2) \approx
-      0.6$ m
-    - So $P(\text{winner})$ is almost $P_{\mathrm{in}}$, except in a small dip
-      around player 1, and the middle keeps the most returns in
+  - Finding (updated in #1251): with the defaults, the best return is the middle of
+    player 1's half in tennis, and to the side in pickleball
+    - Tennis: the middle is best or tied, and loses at most 0.02 points of
+      $P(\text{winner})$ at 3 m/s, over 2 seeds and 2 sample sizes, and at most 0.1
+      up to 4 m/s
+    - Pickleball: the middle loses 7.0 to 9.8 points to a target 1.4 m from the
+      center line and 2.3 m from the net
+      - Most of that loss comes from aiming short, and the model has no net to limit
+        it, so the side is a result and the depth is not
+      - With targets at least 3 m from the net the side gains 4.7 to 7.5 points over
+        the center line
+      - It is not cross-court: the 2 sides differ by less than 1 point
+      - It depends on the 3 m/s, an assumption: at 1.5 m/s the middle loses 0.6 to
+        0.7 points, and at 4 m/s 17.5 to 23.9
+    - Why: a return landing next to player 1 flies about 25 m in 1.00 s in tennis, so
+      they cover $3 \cdot (1.00 - 0.2) = 2.4$ m, and 3.0 m in pickleball, whose
+      middle is 3.4 m from them, against 5.9 m in tennis
+    - In `serve_landing`, the model of the paper, the middle is best in tennis and
+      loses at most 0.4 points in pickleball, since player 1 covers only 0.6 m in
+      tennis and 1.1 m in pickleball
   - Finding ([#789](https://github.com/gpsaggese/gpsaggese.github.io/issues/789),
     simulation): with $t_r = 0$ the map depends on the two speeds only through
     the ratio $r = v_p / v_b$; with $t_r > 0$ also on the reaction distance
     $v_p t_r$ (a proposition, with a proof sketch in the paper's appendix)
     - Same-seed maps are identical on 30 scaled pairs and 500 random settings
-    - At $t_r = 0.2$ s and $v_p = 1.5$ m/s, the reaction time does not move the
-      best target and changes the mean $P(\text{winner})$ by at most 3.95
-      points (pickleball, slow balls)
+    - At $t_r = 0.2$ s and $v_p = 3$ m/s, the reaction time matters with slow balls:
+      it raises the highest $P(\text{winner})$ by up to 12.1 points in pickleball
+      and 3.0 in tennis, at 5 m/s, and by 2.2 in pickleball at 10 m/s
+      - In `serve_landing`, at 1.5 m/s: at most 0.8 points
     - Decided ([GP on #789](https://github.com/gpsaggese/gpsaggese.github.io/issues/789#issuecomment-6528212968)): keep the
       model with all the variables, with $v_b$, $v_p$, and $t_r$ as separate
       controls and no ratio slider
     - Results and figures: the Gdoc,
       [Experiment 4](https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0#heading=h.xvdn4n7zo860)
   - Finding ([#694](https://github.com/gpsaggese/gpsaggese.github.io/issues/694),
-    corner sims): the error spread matters most; player speed and ball speed
-    matter mainly in one corner, a slow ball with a fast player 1, where deep
-    serves help player 1; reaction time changes little at realistic values
-    - In `notebooks/racket_sports_05_variable_sensitivity.ipynb`, and in Section
-      VII-A of the paper
+    corner sims, updated in #1251): the error spread matters most, and the ball speed
+    is a close second; the speed of player 1 matters in pickleball
+    - With a slow ball (5 m/s) and a fast player 1 (6 m/s) every target ties at 0
+    - The depth of the serve hardly matters, by about 2.3 points at most (3 seeds,
+      50,000 samples per target), since player 2 always hits from the same distance
+      to the net, an assumption
+    - In `notebooks/racket_sports_05_variable_sensitivity.ipynb`; Section VII-A of
+      the paper has the results of `serve_landing`, where deep serves help player 1
 
 * Open Points
 - From
@@ -295,6 +318,8 @@
       ignore the bounce, since it is a 3D effect
     - The reach rule lives only in `compute_is_reached()`, so a change stays
       there
+    - Since #1251 the config has a switch, `second_bounce`, off by default: player 1
+      can then also meet the ball after its bounce, with `compute_meeting_time()`
 
 * Long-Term Goal
 - From
@@ -434,7 +459,8 @@
   - [-] [#1235](https://github.com/gpsaggese/gpsaggese.github.io/issues/1235):
         sensitivity study of the bounce: whether "aim for the middle" survives if
         player 1 can play the return after its bounce, and if player 2 hits it
-        from near the baseline; notebook 09, the default model does not change
+        from near the baseline; notebook 09, which starts from the model before
+        #1251
     - Decision (2026-12-23): "the middle" is the 2 grid cells that touch the
       center of the half, reported next to the exact center and to the best
       target on the center line at any depth
@@ -443,7 +469,20 @@
       of a fixed time is the sensitivity analysis
     - Open, for GP, listed in the issue: whether the bounce goes into the model, the
       default `v_p`, whether player 2 hits from behind the bounce of the serve, and
-      whether the paper (#1058) holds the "aim for the middle" claim
+      whether the paper (#1058) holds the "aim for the middle" claim; the first 3
+      are decided in #1251
+  - [-] [#1251](https://github.com/gpsaggese/gpsaggese.github.io/issues/1251):
+        make the "pong model" the default: player 2 hits the return from behind the
+        baseline, on the line of the serve, and player 1 runs at 3 m/s
+    - Decision (2026-12-24): GP chose 3 m/s as a running speed; it has no source, so
+      it is an assumption
+    - The model before is `serve_landing` in `racket_config.yaml`, the one of the
+      paper; `RACKET_MODEL` chooses it
+    - The play after the bounce is a switch of the config, off by default
+    - Done: the full runs of notebooks 05, 06, and 07 with the new default, and their
+      conclusions
+    - Still with the results of `serve_landing`: the paper and the Gdoc
+    - Not tested: the drift of PPO after about 100k steps with the new default
   - [ ] [#786](https://github.com/gpsaggese/gpsaggese.github.io/issues/786):
         model the spread as a function of player 2's movement
   - [x] [#714](https://github.com/gpsaggese/gpsaggese.github.io/issues/714):

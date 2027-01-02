@@ -19,7 +19,7 @@ import research.Optimal_strategy_for_racket_sports.notebooks.racket_sports_05_va
 import dataclasses
 import logging
 import os
-from typing import Any, Dict, List, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import helpers.hdbg as hdbg
 import helpers.hnotebook as hnotebo
@@ -73,6 +73,9 @@ V_P_MAX_MPS = _CONFIG.notebook_01.v_p_max_mps
 # Two values are tied if they are within this many standard errors of their
 # difference, as for the best region.
 _TIE_N_SE = _CONFIG.map_defaults.best_region_n_se
+# What the tables and the figures say where the highest `P(winner)` is 0: player 1
+# reaches every return in time, so no target and no serve is the best.
+TIE_AT_0 = "tie at 0"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -165,6 +168,15 @@ class MapConfig:
     n_x: int
     n_y: int
     n_samples: int
+    # Distance of player 2's contact point from the net in meters, on the line
+    # of the serve; `None` if they hit from where the serve lands.
+    contact_y: Optional[float]
+    # How long after the landing player 1 can still meet the ball, in seconds;
+    # 0 if the point ends at the first bounce.
+    t_b: float
+    # Speed of the ball after the bounce over the one before; no effect with
+    # `t_b = 0`.
+    c: float
 
     def __post_init__(self) -> None:
         """
@@ -175,29 +187,34 @@ class MapConfig:
 
 
 _MAP_SETTINGS = tuple(field.name for field in dataclasses.fields(MapConfig))
+# The settings that a settings string from before #1251 does not have.
+_RETURN_SETTINGS = ("contact_y", "t_b", "c")
 
 
 def get_default_map_config(
     sport_name: str,
     *,
     n_samples: int = rosfrsnrs0spu.HEATMAP_N_SAMPLES,
+    model: str = "",
 ) -> MapConfig:
     """
     Get the default settings of Cell 2.1 for a sport.
 
     :param sport_name: "Tennis" or "Pickleball"
     :param n_samples: Monte Carlo samples per target
+    :param model: name of the model in `racket_config.yaml`, e.g.,
+        "serve_landing"; empty for the one that runs
     :return: the settings, e.g., `MapConfig(sport="Tennis", side="deuce",
-        x1=-2.1, ..., n_samples=5000)`
+        x1=-2.1, ..., n_samples=5000, ...)`
     """
-    _LOG.debug(hprint.to_str("sport_name n_samples"))
+    _LOG.debug(hprint.to_str("sport_name n_samples model"))
     hdbg.dassert_in(sport_name, _SPORTS, "Unknown sport")
     defaults = _CONFIG.map_defaults
     x1, y1 = _CONFIG.get_sport(sport_name).serve.get_xy(
         defaults.serve_name, defaults.side
     )
     n_x, n_y = rosfrsnrs0spu.HEATMAP_GRID_SIZE[sport_name]
-    player = racket_params.DEFAULT_PLAYER
+    return_params = rosfrsnrs0spu.get_return_params(sport_name, model=model)
     map_config = MapConfig(
         sport=sport_name,
         side=defaults.side,
@@ -206,12 +223,15 @@ def get_default_map_config(
         std_x2=defaults.std_x2_m,
         std_y2=defaults.std_y2_m,
         ball_speed=rosfrsnrs0spu.WINNER_BALL_SPEED_MPS[sport_name],
-        t_r=player.reaction_time_s,
-        v_p=player.move_speed_mps,
+        t_r=_CONFIG.player.reaction_time_s,
+        v_p=_CONFIG.get_model(model).move_speed_mps,
         seed=defaults.seed,
         n_x=n_x,
         n_y=n_y,
         n_samples=n_samples,
+        contact_y=return_params.contact_y_m,
+        t_b=return_params.t_b_s,
+        c=return_params.bounce_speed_ratio,
     )
     return map_config
 
@@ -220,18 +240,20 @@ def get_default_settings(
     sport_name: str,
     *,
     n_samples: int = rosfrsnrs0spu.HEATMAP_N_SAMPLES,
+    model: str = "",
 ) -> Dict[str, Any]:
     """
     Get `get_default_map_config()` as a dictionary that can change.
 
     :param sport_name: "Tennis" or "Pickleball"
     :param n_samples: Monte Carlo samples per target
+    :param model: name of the model, as in `get_default_map_config()`
     :return: settings with the keys of the settings string, e.g., `{"sport":
-        "Tennis", "side": "deuce", "x1": -2.1, ..., "n_samples": 5000}`
+        "Tennis", "side": "deuce", "x1": -2.1, ..., "c": 0.6}`
     """
-    _LOG.debug(hprint.to_str("sport_name n_samples"))
+    _LOG.debug(hprint.to_str("sport_name n_samples model"))
     settings = dataclasses.asdict(
-        get_default_map_config(sport_name, n_samples=n_samples)
+        get_default_map_config(sport_name, n_samples=n_samples, model=model)
     )
     return settings
 
@@ -242,8 +264,8 @@ def settings_to_string(map_config: MapConfig) -> str:
 
     :param map_config: settings, e.g., from `get_default_map_config()`
     :return: e.g., "sport=Tennis side=deuce x1=-2.1 y1=3.2 std_x2=0.5
-        std_y2=1.0 ball_speed=25.0 t_r=0.2 v_p=1.5 seed=1 n_x=10 n_y=15
-        n_samples=5000"
+        std_y2=1.0 ball_speed=25.0 t_r=0.2 v_p=3.0 seed=1 n_x=10 n_y=15
+        n_samples=5000 contact_y=12.9 t_b=0.0 c=0.6"
     """
     _LOG.debug(hprint.to_str("map_config"))
     text: str = rosfrsnrs0spu.build_settings_string(
@@ -257,6 +279,9 @@ def settings_to_string(map_config: MapConfig) -> str:
         map_config.seed,
         (map_config.n_x, map_config.n_y),
         map_config.n_samples,
+        contact_y_m=map_config.contact_y,
+        t_b_s=map_config.t_b,
+        bounce_speed_ratio=map_config.c,
     )
     return text
 
@@ -265,13 +290,33 @@ def parse_settings_string(text: str) -> MapConfig:
     """
     Parse a settings string of Cell 2.1 back into settings.
 
-    :param text: e.g., "sport=Tennis side=deuce x1=-2.1 ... n_samples=5000"
+    A string with none of `contact_y`, `t_b`, and `c` is a map of the only model
+    before #1251: player 2 hits from where the serve lands, and the point ends
+    at the first bounce, so `c` has no effect.
+
+    :param text: e.g., "sport=Tennis side=deuce x1=-2.1 ... c=0.6"
     :return: the settings, the inverse of `settings_to_string()`
     """
     _LOG.debug(hprint.to_str("text"))
     settings: Dict[str, Any] = dict(item.split("=", 1) for item in text.split())
+    if not set(_RETURN_SETTINGS) & settings.keys():
+        settings["contact_y"] = "none"
+        settings["t_b"] = 0.0
+        settings["c"] = rosfrsnrs0spu.DEFAULT_BOUNCE_SPEED_RATIO
     hdbg.dassert_set_eq(settings.keys(), _MAP_SETTINGS, "Unexpected settings")
-    for name in ("x1", "y1", "std_x2", "std_y2", "ball_speed", "t_r", "v_p"):
+    is_landing = settings["contact_y"] == "none"
+    settings["contact_y"] = None if is_landing else float(settings["contact_y"])
+    for name in (
+        "x1",
+        "y1",
+        "std_x2",
+        "std_y2",
+        "ball_speed",
+        "t_r",
+        "v_p",
+        "t_b",
+        "c",
+    ):
         settings[name] = float(settings[name])
     for name in ("seed", "n_x", "n_y", "n_samples"):
         settings[name] = int(settings[name])
@@ -287,6 +332,22 @@ def parse_settings_string(text: str) -> MapConfig:
 # #############################################################################
 
 
+def _get_hitter_xy(map_config: MapConfig) -> Tuple[float, float]:
+    """
+    Find where player 2 hits the return of a map.
+
+    :param map_config: settings, e.g., from `get_default_map_config()`
+    :return: the contact point of `compute_contact_point()`
+    """
+    hitter_xy: Tuple[float, float] = rosfrsnrs0spu.compute_contact_point(
+        (map_config.x1, map_config.y1),
+        map_config.side,
+        map_config.contact_y,
+        _SPORTS[map_config.sport].court,
+    )
+    return hitter_xy
+
+
 def _compute_map(map_config: MapConfig) -> pd.DataFrame:
     """
     Compute the winner heatmap of one set of settings.
@@ -296,7 +357,7 @@ def _compute_map(map_config: MapConfig) -> pd.DataFrame:
     """
     _LOG.debug(hprint.to_str("map_config"))
     heatmap = rosfrsnrs0spu.compute_winner_heatmap(
-        (map_config.x1, map_config.y1),
+        _get_hitter_xy(map_config),
         (map_config.std_x2, map_config.std_y2),
         map_config.ball_speed,
         map_config.t_r,
@@ -306,6 +367,8 @@ def _compute_map(map_config: MapConfig) -> pd.DataFrame:
         map_config.n_y,
         map_config.n_samples,
         map_config.seed,
+        t_b_s=map_config.t_b,
+        bounce_speed_ratio=map_config.c,
     )
     return heatmap
 
@@ -616,6 +679,9 @@ def plot_montage(
     """
     Plot several maps side by side, cropped to player 1's half.
 
+    A map where the highest `P(winner)` is 0 has no star and no outline, and its
+    title says `TIE_AT_0`.
+
     :param map_configs: the settings of each map, left to right, all for the
         same sport
     :param titles: one title per map
@@ -632,19 +698,201 @@ def plot_montage(
     for ax, map_config, title in zip(axes[0], map_configs, titles):
         court = _SPORTS[map_config.sport].court
         summary, heatmap = compute_run(map_config)
+        has_best = summary["max_p_winner"] > 0
         rosfrsnrs0spu.plot_winner_heatmap(
-            ax, heatmap, court, (map_config.x1, map_config.y1)
+            ax,
+            heatmap,
+            court,
+            _get_hitter_xy(map_config),
+            mark_best=has_best,
         )
         ax.get_legend().remove()
         ax.set_ylim(-court.length_m / 2 - 1, 1.0)
-        ax.set_title(
-            f"{title}\nbest {summary['max_p_winner']:.3f}, region"
-            f" {summary['n_region_cells']} cells",
-            fontsize=10,
-        )
+        if has_best:
+            result = (
+                f"best {summary['max_p_winner']:.3f}, region"
+                f" {summary['n_region_cells']} cells"
+            )
+        else:
+            result = f"{TIE_AT_0}, no best target"
+        ax.set_title(f"{title}\n{result}", fontsize=10)
     fig.suptitle(suptitle, fontsize=11)
     fig.tight_layout()
     return fig
+
+
+# Tolerance for a cell whose edge is on a line, in meters.
+_EDGE_TOL_M = 1e-9
+
+
+def find_middle_cells(
+    targets: pd.DataFrame, court: racket_params.CourtGeometry
+) -> np.ndarray:
+    """
+    Find the middle of player 1's half: the cells that touch its exact center.
+
+    This is what "the middle" means in these notebooks. It is 2 cells: side by
+    side in tennis, and one behind the other in pickleball. The exact center,
+    `(0, -L/4)`, is on the edge between them, so its `P(winner)` is another
+    number, lower than the best of the 2 cells in pickleball.
+
+    :param targets: a grid with the edges of its cells, e.g., from
+        `compute_winner_heatmap()`
+    :param court: court geometry, the same as for `targets`
+    :return: boolean array, one value per row of `targets`
+    """
+    _LOG.debug(hprint.to_str("targets.shape court"))
+    center_y = -court.length_m / 4
+    # A cell touches the center if the center is inside it or on its edge.
+    is_middle: np.ndarray = (
+        (targets["x_min"] <= _EDGE_TOL_M)
+        & (targets["x_max"] >= -_EDGE_TOL_M)
+        & (targets["y_min"] <= center_y + _EDGE_TOL_M)
+        & (targets["y_max"] >= center_y - _EDGE_TOL_M)
+    ).to_numpy()
+    hdbg.dassert_lte(1, int(is_middle.sum()), "No cell touches the center")
+    return is_middle
+
+
+def _compare_with_middle(
+    heatmap: pd.DataFrame,
+    court: racket_params.CourtGeometry,
+    min_depth_m: float,
+) -> Dict[str, Any]:
+    """
+    Compare the best target of a map with the middle and with the center line.
+
+    Only the targets at least `min_depth_m` from the net count.
+
+    :param heatmap: a full grid from `compute_winner_heatmap()`
+    :param court: court geometry, the same as for `heatmap`
+    :param min_depth_m: smallest distance of the center of a cell from the net
+    :return:
+        - `best_p_winner`, `off_center_m`, `depth_m`: the target with the
+          highest `P(winner)`, and its distances from the center line and from
+          the net
+        - `loss_points`: what the best cell of `find_middle_cells()` loses
+          against it, in percentage points; NaN if they are too close to the net
+        - `gain_points`: what it gains over the best cell on the center line
+        - `is_middle_best`: whether a cell of the middle is in the best region
+        - `n_region_cells`: the size of the best region
+    """
+    is_far = heatmap["y_m"] <= -min_depth_m
+    hdbg.dassert(is_far.any(), "No target is %s m from the net", min_depth_m)
+    cells = heatmap[is_far]
+    is_middle = find_middle_cells(heatmap, court)[is_far]
+    # The cells that touch the center line, as for the middle.
+    is_line = (cells["x_min"] <= _EDGE_TOL_M) & (cells["x_max"] >= -_EDGE_TOL_M)
+    p_winner = cells["p_winner"]
+    best = cells.loc[p_winner.idxmax()]
+    in_region = rosfrsnrs0spu.find_best_region(cells)
+    row = {
+        "best_p_winner": best["p_winner"],
+        "off_center_m": abs(best["x_m"]),
+        "depth_m": -best["y_m"],
+        # The highest of no cell is NaN.
+        "loss_points": 100 * (best["p_winner"] - p_winner[is_middle].max()),
+        "gain_points": 100 * (best["p_winner"] - p_winner[is_line].max()),
+        "is_middle_best": bool((in_region & is_middle).any()),
+        "n_region_cells": int(in_region.sum()),
+    }
+    return row
+
+
+def run_middle_loss(config: ExperimentConfig) -> pd.DataFrame:
+    """
+    Measure what aiming at the middle loses against the best target.
+
+    The runs are the 9 named deuce serves, at every speed of player 1 of
+    `racket_config.yaml` with the most samples, and at the default speed with
+    every number of samples and seed.
+
+    :param config: the sports and the grid of the maps
+    :return: one row per sport, `v_p`, `n_samples`, `seed`, serve, and
+        `min_depth_m`, with the output of `_compare_with_middle()`
+    """
+    _LOG.debug(hprint.to_str("config"))
+    params = _CONFIG.notebook_05.middle_loss
+    specs = []
+    for sport_name in config.sports:
+        base = _get_base_map_config(sport_name, config)
+        # The settings of the main tables, then the ones that change only the
+        # samples; `dict.fromkeys()` drops what is in both, and keeps the order.
+        settings = [
+            (v_p, params.n_samples[-1], params.seeds[0])
+            for v_p in params.v_p_mps
+        ] + [
+            (base.v_p, n_samples, seed)
+            for n_samples in params.n_samples
+            for seed in params.seeds
+        ]
+        serves = get_serves(sport_name, "deuce", racket_config.SERVE_NAMES)
+        for v_p, n_samples, seed in dict.fromkeys(settings):
+            for name, x1, y1 in serves:
+                map_config = dataclasses.replace(
+                    base,
+                    x1=x1,
+                    y1=y1,
+                    v_p=v_p,
+                    n_samples=n_samples,
+                    seed=seed,
+                )
+                specs.append((name, map_config))
+    rows = []
+    for name, map_config in tqdm(specs, desc="middle loss"):
+        _, heatmap = compute_run(map_config)
+        court = _SPORTS[map_config.sport].court
+        for min_depth_m in params.min_depth_m:
+            rows.append(
+                {
+                    "sport": map_config.sport,
+                    "v_p": map_config.v_p,
+                    "n_samples": map_config.n_samples,
+                    "seed": map_config.seed,
+                    "serve_name": name,
+                    "min_depth_m": min_depth_m,
+                    **_compare_with_middle(heatmap, court, min_depth_m),
+                }
+            )
+    df = pd.DataFrame(rows)
+    return df
+
+
+def summarize_middle_loss(losses: pd.DataFrame) -> pd.DataFrame:
+    """
+    Summarize `run_middle_loss()` over the serves.
+
+    :param losses: the rows of `run_middle_loss()`
+    :return: one row per sport, `v_p`, `n_samples`, `seed`, and `min_depth_m`:
+        - `n_serves`, `n_middle_best`: the serves, and how many have the middle
+          in their best region
+        - `*_low`, `*_high`: the lowest and the highest value over the serves of
+          each column, e.g., `loss_points_low`
+    """
+    _LOG.debug(hprint.to_str("losses.shape"))
+    hdbg.dassert_lte(1, len(losses), "There must be at least 1 run")
+    ranges = {
+        f"{column}_{name}": (column, func)
+        for column in (
+            "loss_points",
+            "gain_points",
+            "best_p_winner",
+            "off_center_m",
+            "depth_m",
+            "n_region_cells",
+        )
+        for name, func in (("low", "min"), ("high", "max"))
+    }
+    df = losses.groupby(
+        ["sport", "v_p", "n_samples", "seed", "min_depth_m"],
+        sort=False,
+        as_index=False,
+    ).agg(
+        n_serves=("is_middle_best", "size"),
+        n_middle_best=("is_middle_best", "sum"),
+        **ranges,
+    )
+    return df
 
 
 # #############################################################################
@@ -735,6 +983,18 @@ def run_corners(config: ExperimentConfig) -> pd.DataFrame:
     return df
 
 
+def _count_serves_at_0(runs: pd.DataFrame) -> int:
+    """
+    Count the serves that player 2 cannot win a point after.
+
+    :param runs: one row per serve, with its `max_p_winner`
+    :return: how many have a `max_p_winner` of 0; with 2 or more, none of them
+        is the best serve
+    """
+    n_serves = int((runs["max_p_winner"] == 0).sum())
+    return n_serves
+
+
 def find_best_serves(corners: pd.DataFrame) -> pd.DataFrame:
     """
     Find the best serve for player 1 in each corner.
@@ -746,7 +1006,8 @@ def find_best_serves(corners: pd.DataFrame) -> pd.DataFrame:
     :param corners: the rows of `run_corners()`
     :return: one row per sport, side, and corner, with `best_serve`, its
         `max_p_winner`, the highest value over the serves, and `n_tied`, the
-        number of serves tied with the best one, itself included
+        number of serves tied with the best one, itself included; `best_serve`
+        is `TIE_AT_0` if 2 or more serves have a `max_p_winner` of 0
     """
     _LOG.debug(hprint.to_str("corners.shape"))
     hdbg.dassert_lte(1, len(corners), "There must be at least 1 run")
@@ -757,12 +1018,13 @@ def find_best_serves(corners: pd.DataFrame) -> pd.DataFrame:
         best = grp.loc[grp["max_p_winner"].idxmin()]
         gap = grp["max_p_winner"] - best["max_p_winner"]
         gap_se = np.hypot(grp["max_p_winner_se"], best["max_p_winner_se"])
+        is_tie_at_0 = _count_serves_at_0(grp) > 1
         rows.append(
             {
                 "sport": sport,
                 "side": side,
                 "corner": group,
-                "best_serve": best["serve_name"],
+                "best_serve": TIE_AT_0 if is_tie_at_0 else best["serve_name"],
                 "max_p_winner": best["max_p_winner"],
                 "highest_over_serves": grp["max_p_winner"].max(),
                 "n_tied": int((gap <= _TIE_N_SE * gap_se).sum()),
@@ -787,6 +1049,8 @@ def _get_text_color(rgba: Tuple[float, float, float, float]) -> str:
 def _draw_serve_table(ax: Axes, runs: pd.DataFrame, title: str) -> None:
     """
     Draw the table of one sport and side: corners as rows, serves as columns.
+
+    A serve with a highest `P(winner)` of 0 says `TIE_AT_0`.
 
     :param ax: axes to draw on
     :param runs: the rows of `run_corners()` of one sport and side
@@ -826,7 +1090,7 @@ def _draw_serve_table(ax: Axes, runs: pd.DataFrame, title: str) -> None:
             ax.text(
                 j,
                 i - 0.12,
-                f"{values[i, j]:.3f}",
+                f"{values[i, j]:.3f}" if values[i, j] > 0 else TIE_AT_0,
                 ha="center",
                 va="center",
                 fontsize=9,
@@ -972,6 +1236,9 @@ def _draw_serve_map(ax: Axes, runs: pd.DataFrame, court: Any) -> Any:
     """
     Draw one serve map: `P(winner)` by where the serve lands.
 
+    The triangle marks the best serve for player 1. There is none if 2 or more
+    serves have a highest `P(winner)` of 0.
+
     :param ax: axes to draw on
     :param runs: the rows of `run_serve_map()` of one sport and one group
     :param court: court geometry of the sport
@@ -997,22 +1264,27 @@ def _draw_serve_map(ax: Axes, runs: pd.DataFrame, court: Any) -> Any:
     rosfrsnrs0spu.draw_center_service_line(ax, court)
     best = runs.loc[runs["max_p_winner"].idxmin()]
     worst = runs.loc[runs["max_p_winner"].idxmax()]
-    # The white edge keeps the marker visible on the dark cells of the map.
-    ax.plot(
-        best["x1"],
-        best["y1"],
-        "v",
-        ms=12,
-        color=rosfrsnrs0spu.HEATMAP_BEST_COLOR,
-        markeredgecolor="white",
-        label="best serve for player 1",
-    )
+    lowest = f"min {best['max_p_winner']:.3f}"
+    n_at_0 = _count_serves_at_0(runs)
+    if n_at_0 > 1:
+        lowest += f", {TIE_AT_0} for {n_at_0} of {len(runs)} serves"
+    else:
+        lowest += f" at ({best['x1']:g}, {best['y1']:g})"
+        # The white edge keeps the marker visible on the dark cells of the map.
+        ax.plot(
+            best["x1"],
+            best["y1"],
+            "v",
+            ms=12,
+            color=rosfrsnrs0spu.HEATMAP_BEST_COLOR,
+            markeredgecolor="white",
+            label="best serve for player 1",
+        )
     ax.set_xlim(-court.width_m / 2 - 0.5, 0.5)
     ax.set_ylim(court.non_volley_zone_m - 0.5, court.length_m / 2 + 0.5)
     ax.set_title(
         f"{best['sport']}, {best['group']}\nball={best['ball_speed']:g}"
-        f" v_p={best['v_p']:g}; min {best['max_p_winner']:.3f} at"
-        f" ({best['x1']:g}, {best['y1']:g}), max {worst['max_p_winner']:.3f}",
+        f" v_p={best['v_p']:g}; {lowest}, max {worst['max_p_winner']:.3f}",
         fontsize=9,
     )
     return mesh
@@ -1054,9 +1326,12 @@ def plot_serve_maps(serve_map: pd.DataFrame) -> Figure:
         " ad side is the mirror)",
         fontsize=12,
     )
-    # One legend below the panels and one colorbar for all of them.
-    handles, labels = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", fontsize=9)
+    # One legend below the panels and one colorbar for all of them. A panel with a
+    # tie at 0 has no marker, so the legend is the one of a panel that has it.
+    legends = [ax.get_legend_handles_labels() for ax in axes.flat]
+    legends = [legend for legend in legends if legend[0]]
+    if legends:
+        fig.legend(*legends[0], loc="lower center", fontsize=9)
     fig.tight_layout(rect=(0, 0.04, 0.92, 1))
     cax = fig.add_axes((0.93, 0.25, 0.015, 0.5))
     fig.colorbar(
@@ -1574,6 +1849,27 @@ def summarize_sensitivity(sweeps: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def format_ties_at_0(
+    table: pd.DataFrame, column: str, *, decimals: int = 3
+) -> pd.DataFrame:
+    """
+    Round a table to show it, and write `TIE_AT_0` where a value is 0.
+
+    :param table: the table, e.g., from `summarize_sensitivity()`
+    :param column: a column with a highest `P(winner)`, e.g., "best_low"
+    :param decimals: number of decimals
+    :return: the rounded table; `column` stays a number if it has no 0
+    """
+    _LOG.debug(hprint.to_str("table.shape column decimals"))
+    hdbg.dassert_in(column, table.columns, "Unknown column")
+    rounded = table.round(decimals)
+    # Before the rounding, since a small value is not a tie.
+    is_tie = table[column] == 0
+    if is_tie.any():
+        rounded[column] = rounded[column].astype(object).mask(is_tie, TIE_AT_0)
+    return rounded
+
+
 # The `figures` directory of the paper, from this file.
 PAPER_FIGURES_DIR = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
@@ -1584,6 +1880,41 @@ PAPER_FIGURES_DIR = os.path.join(
     "Optimal_strategy_for_racket_sports",
     "figures",
 )
+# The model of the figures of the paper.
+_PAPER_MODEL = "serve_landing"
+# Environment variable with the directory for the figure data of another model.
+_OUTPUT_DIR_ENV_VAR = "RACKET_OUTPUT_DIR"
+
+
+def get_figure_data_dir() -> str:
+    """
+    Get where the full runs save the data of the figures.
+
+    Only the model of the paper writes in the directory of the paper. Call it
+    before a long run, since it fails if there is nowhere to write.
+
+    :return: `PAPER_FIGURES_DIR` for the model of the paper, and the directory of
+        the environment variable `RACKET_OUTPUT_DIR` for any other one
+    """
+    out_dir = PAPER_FIGURES_DIR
+    model = _CONFIG.get_model().name
+    if model != _PAPER_MODEL:
+        out_dir = os.environ.get(_OUTPUT_DIR_ENV_VAR, "")
+        hdbg.dassert_ne(
+            out_dir,
+            "",
+            "The model '%s' is not the one of the paper: set %s to save its data",
+            model,
+            _OUTPUT_DIR_ENV_VAR,
+        )
+        hdbg.dassert_ne(
+            os.path.realpath(out_dir),
+            os.path.realpath(PAPER_FIGURES_DIR),
+            "Only the model of the paper can write its data",
+        )
+    hdbg.dassert_dir_exists(out_dir)
+    _LOG.debug("return=%s", out_dir)
+    return out_dir
 
 
 def save_paper_figure_data(

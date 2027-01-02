@@ -18,7 +18,7 @@ units:
   deg: degrees
   points: percentage points of P(winner)
   count: number of things, e.g., samples, cells, or steps
-  none: no unit, e.g., a ratio, a seed, or a name
+  none: no unit, e.g., a ratio, a seed, a name, or true/false
 
 sources:
   choice: how we decided to run or show the model; not a claim about the sport
@@ -30,12 +30,48 @@ sources:
   guinness2012serve: Guinness World Records, fastest serve, 263 km/h, 2012
   woods2015reaction: Woods et al., 2015, reaction time of 190 to 250 ms
   filipcic2017splitstep: Filipcic et al., 2017, movement at 0.55 to 1.9 m/s
+  # The 2 names below are NOT in `references.bib`. Notebook 09 has their links.
+  cross2008tennis: Cross, 2008, restitution of about 0.75 on hard courts
+  # For 3 of the 6 return patterns, first serves of professional men.
+  kovalchik2022returns: Kovalchik and Albert, 2022, returns on hard courts from
+    0 to 1 m behind the baseline on wide serves, and 1 to 2 m on T serves
 
 # #############################################################################
 # Model
 # #############################################################################
 
-# Only the trajectory model of notebooks 02 to 04 uses it.
+# The model that runs, by default. The environment variable `RACKET_MODEL`
+# replaces it, with the name of another one.
+model: {value: pong, unit: none, source: choice}
+
+models:
+  # Player 2 hits the return from behind the baseline, on the line of the serve.
+  pong:
+    # Speed of player 1 after the reaction. GP chose 3 m/s as a running speed
+    # (2026-12-24).
+    move_speed_mps: {value: 3.0, unit: m/s, source: assumption}
+    # `contact_y`: on the line of the serve, at `contact_y_m` of the sport.
+    # `serve_landing`: where the serve lands.
+    player2_hits_at: {value: contact_y, unit: none, source: choice}
+    # If true, player 1 can also meet the ball after its bounce, until the second
+    # bounce: `bounce` and `bounce_restitution` give the time.
+    second_bounce: {value: false, unit: none, source: choice}
+  # The only model before #1251, and the one of the paper.
+  serve_landing:
+    # Inside the range of `filipcic2017splitstep`, but not taken from it.
+    move_speed_mps: {value: 1.5, unit: m/s, source: assumption}
+    player2_hits_at: {value: serve_landing, unit: none, source: choice}
+    second_bounce: {value: false, unit: none, source: choice}
+
+# The return after its bounce, used only if `second_bounce` is true.
+bounce:
+  # Peak height of the return over the net height at the center.
+  peak_height_net_ratio: {value: 1.5, unit: none, source: assumption}
+  # Horizontal speed after the bounce over the one before.
+  speed_ratio: {value: 0.6, unit: none, source: assumption}
+
+# The trajectory model of notebooks 02 to 04 uses it, and the time to the second
+# bounce.
 gravity_mps2: {value: 9.81, unit: m/s^2, source: standard_gravity}
 
 sports:
@@ -46,7 +82,8 @@ sports:
       service_line_m: {value: 6.40, unit: m, source: itf2024rules}
       # Tennis has no kitchen.
       non_volley_zone_m: {value: 0.0, unit: m, source: itf2024rules}
-      # Only the trajectory model uses the net.
+      # The trajectory model uses the net, and the time to the second bounce
+      # uses its height at the center. The `P(winner)` maps have no net.
       net_height_center_m: {value: 0.914, unit: m, source: itf2024rules}
       net_height_post_m: {value: 1.07, unit: m, source: itf2024rules}
     # Within 0.1 m/s of the record of 263 km/h.
@@ -54,6 +91,11 @@ sports:
     ball_speed_mps: {value: 25.0, unit: m/s, source: assumption}
     # Only the trajectory model uses it.
     serve_contact_height_m: {value: 2.7, unit: m, source: assumption}
+    # Distance from the net where player 2 hits the return, in the model `pong`:
+    # about 1 m behind the baseline, which is at 11.885 m.
+    contact_y_m: {value: 12.9, unit: m, source: kovalchik2022returns}
+    # Vertical speed after the bounce over the one before, on a hard court.
+    bounce_restitution: {value: 0.75, unit: none, source: cross2008tennis}
     # The default serve is body-mid, the middle of the box rounded to 0.1 m.
     # Notebook 06 computes the exact middle instead, (-2.0575, 3.2).
     serve:
@@ -86,7 +128,7 @@ sports:
       service_line_m: {value: 6.71, unit: m, source: usap2025rulebook}
       non_volley_zone_m: {value: 2.13, unit: m, source: usap2025rulebook}
       # A flat net. The rulebook has 0.86 m at the center and 0.91 m at the
-      # posts, as in Table I of the paper. Only the trajectory model uses it.
+      # posts, as in Table I of the paper. Used as in tennis.
       net_height_center_m: {value: 0.867, unit: m, source: assumption}
       net_height_post_m: {value: 0.867, unit: m, source: assumption}
     # Top of the sliders and of the sweeps, below the record of 27.7 m/s: the
@@ -94,6 +136,9 @@ sports:
     max_ball_speed_mps: {value: 24.59, unit: m/s, source: choice}
     ball_speed_mps: {value: 12.0, unit: m/s, source: assumption}
     serve_contact_height_m: {value: 0.7, unit: m, source: assumption}
+    # 3 feet behind the baseline, which is at 6.705 m: coaching advice, not data.
+    contact_y_m: {value: 7.6, unit: m, source: assumption}
+    bounce_restitution: {value: 0.64, unit: none, source: assumption}
     # The exact middle of the box, in notebook 06, is (-1.525, 4.4175).
     serve:
       # Not the same as `ratio_check_serve_x_m` below, which is -2.7.
@@ -118,8 +163,6 @@ sports:
 player:
   # A round value in the range of the reference.
   reaction_time_s: {value: 0.2, unit: s, source: woods2015reaction}
-  # Inside the range of `filipcic2017splitstep`, but not taken from it.
-  move_speed_mps: {value: 1.5, unit: m/s, source: assumption}
   # Only the trajectory model uses it.
   contact_height_m: {value: 1.0, unit: m, source: assumption}
 
@@ -165,7 +208,8 @@ notebook_01:
   shot_n_samples: {value: 1000, unit: count, source: choice}
   shot_target_x_frac: {value: 0.5, unit: none, source: choice}
   shot_target_inset_m: {value: 1.5, unit: m, source: choice}
-  # Only the drawings use where the server stands.
+  # Not only the drawings: the line of the serve starts here, and player 2 hits
+  # on that line in the model `pong`, so changing it changes results.
   server_x_m: {value: 0.5, unit: m, source: assumption}
   server_behind_m: {value: 0.3, unit: m, source: assumption}
 
@@ -230,6 +274,21 @@ notebook_05:
   speed_grid_v_p_mps: {value: [1.5, 3.0, 6.0], unit: m/s, source: choice}
   # No reaction time, and two values in the range of the reference.
   speed_grid_t_r_s: {value: [0.0, 0.2, 0.25], unit: s, source: woods2015reaction}
+  # What the middle of the half loses against the best target. The reduced and the
+  # full runs use the same values, so their tables are equal.
+  middle_loss:
+    # Speeds of player 1, with the one of every model among them.
+    v_p_mps:
+      value: [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0, 6.0]
+      unit: m/s
+      source: choice
+    # Leave out the targets closer to the net than this, since the model has no
+    # net. The first one keeps the whole half.
+    min_depth_m: {value: [0.0, 3.0, 3.5, 4.0], unit: m, source: choice}
+    # The last number of samples and the first seed give the main tables; the
+    # others show how much the best region depends on them.
+    n_samples: {value: [5000, 20000], unit: count, source: choice}
+    seeds: {value: [1, 2], unit: none, source: choice}
   full:
     sports: &both_sports
       value: [Tennis, Pickleball]
@@ -319,6 +378,10 @@ notebook_07:
     std0_double:
       std0_x_m: {value: 1.0, unit: m, source: assumption}
       std0_y_m: {value: 2.0, unit: m, source: assumption}
+    # The speeds of player 1. The one of the model that runs is the base itself,
+    # so it is left out of the run.
+    v_p_1.5:
+      v_p_mps: {value: 1.5, unit: m/s, source: assumption}
     # Top of the range of the reference.
     v_p_1.9:
       v_p_mps: {value: 1.9, unit: m/s, source: filipcic2017splitstep}
@@ -365,6 +428,8 @@ notebook_07:
         a_values: *a_half_and_one
       std0_double:
         a_values: *a_half_and_one
+      v_p_1.5:
+        a_values: *a_half_and_one
       v_p_1.9:
         a_values: *a_half_and_one
       v_p_3.0:
@@ -397,6 +462,8 @@ notebook_07:
       std0_half:
         a_values: *a_one
       std0_double:
+        a_values: *a_one
+      v_p_1.5:
         a_values: *a_one
       v_p_3.0:
         a_values: *a_one
@@ -434,6 +501,8 @@ notebook_07:
           std0_half:
             a_values: *a_up_to_one
           std0_double:
+            a_values: *a_up_to_one
+          v_p_1.5:
             a_values: *a_up_to_one
           v_p_1.9:
             a_values: *a_up_to_one

@@ -319,9 +319,10 @@ DEFAULT_ERROR = ShotErrorModel(
 )
 
 DEFAULT_PLAYER = PlayerParams(
-    # Reaction time `t_r` and running speed `v_p` of player 1.
+    # Reaction time `t_r` and running speed `v_p` of player 1; the speed depends on
+    # the model that runs.
     reaction_time_s=_CONFIG.player.reaction_time_s,
-    move_speed_mps=_CONFIG.player.move_speed_mps,
+    move_speed_mps=_CONFIG.get_model().move_speed_mps,
     contact_height_m=_CONFIG.player.contact_height_m,
     error=DEFAULT_ERROR,
 )
