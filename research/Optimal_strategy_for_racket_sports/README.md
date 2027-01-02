@@ -98,6 +98,12 @@ These values are not in the file:
   - The maps that notebook 05 draws: `v_p` of 0, 1.5, 3, 4, and 6 m/s
   - The curves and the maps that notebook 07 draws: `a` of 0.5 and 1, and ball
     speeds of 0.5, 1, 1.5, and 2 times the default
+- The settings of the puzzle app:
+  - Of each puzzle, in `app/export_puzzles.py`: where the serve lands, the position
+    and the speed of player 1, and the spread and the speed of the return
+  - Of all the puzzles, in the same file: the seed, the shortest distance of the best
+    region from the net (3 m), and the limits between easy, medium, and hard
+  - In `app/index.html`: how far below the best cell a guess is still right (1 point)
 - The settings of PPO that stay at the defaults of stable-baselines3 2.9.2, and the
   rescaling of the observations to the range -1 to 1 in notebook 06
 - The middle serve of notebook 06, computed from the court and not rounded

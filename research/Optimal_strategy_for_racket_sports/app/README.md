@@ -2,11 +2,13 @@
 
 - **Goal**: puzzles like chess puzzles for tennis and pickleball: the page shows a
   return of serve, you pick the target, and it says if you are right and why
-- **Input**: a fixed list of 40 scenarios in
+- **Input**: a fixed list of 33 scenarios, 20 for tennis and 13 for pickleball, in
   [`export_puzzles.py`](/research/Optimal_strategy_for_racket_sports/app/export_puzzles.py),
-  and the `P(winner)` model of
-  [notebook 01](/research/Optimal_strategy_for_racket_sports/notebooks/racket_sports_01_shot_probability.ipynb)
-- **Output**: `puzzles.json`, about 70 KB, which the page reads
+  and the `P(winner)` maps of
+  [notebook 01](/research/Optimal_strategy_for_racket_sports/notebooks/racket_sports_01_shot_probability.ipynb),
+  with the model `pong_second_bounce` of
+  [`racket_config.yaml`](/research/Optimal_strategy_for_racket_sports/racket_config.yaml)
+- **Output**: `puzzles.json`, about 60 KB, which the page reads
 - **Users**: players who want to test their shot choice, and the project team for
   demos
 
@@ -31,7 +33,11 @@
 
 - Computes the `P(winner)` map of each scenario with `compute_winner_heatmap()` of
   notebook 01, and its best region with `find_best_region()`
-- Stops if a serve is a fault, or if a best region is too close to the net
+- Sorts the puzzles of each sport from easy to hard, and computes their difficulty
+- Stops if a serve is a fault, if player 1 is not on the baseline, or if a best
+  region is too close to the net
+- Always uses the model `pong_second_bounce`: the default model of the project and
+  `RACKET_MODEL` do not change the puzzles
 - Gives the same file on every run, in about 10 seconds after the container starts
 
 ### Examples
@@ -59,10 +65,30 @@
 
 # How a Puzzle Works
 
-- You are player 2, at the bottom of the court, with the ball where the serve
-  landed; the map is on player 1's half, at the top
+- You are player 2, at the bottom of the court; the map is on player 1's half, at
+  the top
   - The page rotates the court by 180 degrees from the figures of the notebooks,
     where player 1 is at the bottom
+- **Where you hit the return**: behind your baseline, where the line of the serve
+  goes after its bounce: 12.9 m from the net in tennis and 7.6 m in pickleball
+  - After a wide serve, this point is past the sideline
+- **When you win the point**: the return lands in, and player 1 cannot reach it
+  before its second bounce
+  - Player 1 waits on the baseline, at its center or 1.5 m to a side, and runs at
+    1.5, 3, or 4.5 m/s after a reaction time of 0.2 s
+  - Player 1 can meet the ball anywhere on its path, up to 0.79 s after it lands in
+    tennis and 0.66 s in pickleball; the ball keeps 60% of its speed after the bounce
+- **Order**: from easy to hard in each sport, by what the wrong side of the court
+  costs
+  - The gap is the highest `P(winner)` minus the highest one on the other side of the
+    center line
+  - Easy is a gap of at least 0.40, medium at least 0.15, and hard less than that;
+    the 2 limits are our choice
+
+    | Sport | Easy | Medium | Hard | Deuce | Ad |
+    | :---- | ---: | -----: | ---: | ----: | -: |
+    | Tennis | 7 | 5 | 8 | 10 | 10 |
+    | Pickleball | 7 | 4 | 2 | 6 | 7 |
 - **Guess**: pick a target, change it as often as you like, then confirm it; each
   puzzle takes one guess
 - **Progress**: a reload or Back keeps the guesses, the sport, and the puzzle
@@ -93,14 +119,19 @@
 
 | Field | Content |
 | :---- | :------ |
-| `model` | Samples per cell, seed, and reaction time of player 1 |
-| `best_region_rule` | The rule above, in words |
+| `model.name` | Model of `racket_config.yaml` |
+| `model.n_samples`, `seed`, `reaction_time_s` | Samples per cell, seed, and reaction time of player 1 |
+| `model.bounce` | For each sport, `t_b_s`: how long after the landing player 1 can still play the ball, in seconds; and `bounce_speed_ratio`: speed of the ball after the bounce over the one before |
+| `best_region_rule`, `difficulty_rule` | The rules above, in words |
 | `sports` | Court lines and grid size of each sport |
 | `puzzles[].id`, `sport`, `serve_side` | Name of the puzzle, sport, and "deuce" or "ad" |
+| `puzzles[].difficulty` | "easy", "medium", or "hard" |
+| `puzzles[].serve_xy` | Where the serve landed |
 | `puzzles[].std_xy` | Spread of the return, sideways and in depth, as standard deviations |
 | `puzzles[].ball_speed_mps`, `player1_speed_mps` | Speed of the return, and running speed of player 1 |
 | `puzzles[].turns[].hitter` | Who has the ball |
-| `puzzles[].turns[].player1_xy`, `player2_xy` | Where the players are |
+| `puzzles[].turns[].player1_xy` | Where player 1 waits |
+| `puzzles[].turns[].player2_xy` | Where player 2 hits the return: not `serve_xy`, but behind the baseline |
 | `puzzles[].turns[].p_winner`, `p_in` | The maps, rounded to 3 decimals: along `x` first, from the baseline of player 1 to the net |
 | `puzzles[].turns[].best_cell`, `best_region`, `region_middle_cell` | Positions in these lists, computed before the rounding |
 
@@ -112,23 +143,37 @@
 
 # Known Limits
 
+- **The page is older than the data**: `index.html` still says that the model ignores
+  the bounce, and its drawing of the court has no room for every point where player 2
+  hits
 - **No net**: `P(winner)` has no net and no trajectory, so it overrates a shot that
   lands just over the net
   - The scenarios with an aim point of the best region less than 3 m from the net
     are left out, and `export_puzzles.py` checks it (`MIN_NET_DISTANCE_M`)
-  - This removes every tennis scenario with a small spread: the smallest one in
-    the tennis puzzles is 0.5 m sideways and 1.0 m in depth
-  - It also makes the pickleball puzzles with player 1 at the center of the
-    baseline look alike: their best region always touches the 3 m limit
-- **Player 1 off the center of the baseline**: in half of the puzzles, which is an
+- **No spin**: the ball has no spin and no drag, so the time between its 2 bounces is
+  the same for every return
+  - This time, and the speed that the ball keeps after the bounce, are assumptions in
+    `racket_config.yaml`
+- **The second bounce is our choice, only for the app**: the default model of the
+  project ends the point at the first bounce. GP can change it
+- **In pickleball the best side is almost always away from player 1**: so the depth
+  is the real question
+  - It is so in all 12 puzzles with player 1 off the center of the baseline, and in
+    all 166 such settings that could be a puzzle
+  - In tennis it is so in 13 of 14 puzzles
+- **Short best targets**: the best cell is 3 to 6 m from the net in 11 of the 20
+  tennis puzzles and in all 13 pickleball ones, also with the second bounce
+- **Fewer puzzles in pickleball**: 13, since any other setting that could be a
+  puzzle, with a best `P(winner)` of at least 0.40, is too similar to one of them
+  - Too similar: at most 1 setting differs, and the best cells are the same or
+    neighbors, or at least half of the right cells are the same
+  - The mirror image of a setting counts as the same, and so do 2 points where
+    player 2 hits at most 1 m apart, or 1.5 m in tennis
+  - In tennis 2 pairs are this similar: `tennis_01` and `tennis_05`, and `tennis_04`
+    and `tennis_09`
+- **Player 1 off the center of the baseline**: in 26 of the 33 puzzles, which is an
   extension beyond the model agreed with GP in
   [#624](https://github.com/gpsaggese/gpsaggese.github.io/issues/624), pending GP
-- **No play after the bounce**: player 1 must reach the landing point before the
-  ball lands
-  - In the 28 puzzles with player 1 at or near the baseline, the best target is
-    therefore a short ball, 3 to 6 m past the net, where a real player would aim deep
-  - How to model the bounce is pending GP; until then the page shows "Prototype: the
-    model ignores the bounce and the net"
 
 ## For v1.1
 
@@ -166,10 +211,10 @@
 
 | Read | File | Kind | Lines | Mins | Changed | Docs | Tests |
 | :--- | :--- | :--- | ----: | ---: | :------ | :--- | :---- |
-| [ ] | [`export_puzzles.py`](/research/Optimal_strategy_for_racket_sports/app/export_puzzles.py) | code | 383 | 20 | yes | This file | [`test_export_puzzles.py`](/research/Optimal_strategy_for_racket_sports/test/test_export_puzzles.py) |
+| [ ] | [`export_puzzles.py`](/research/Optimal_strategy_for_racket_sports/app/export_puzzles.py) | code | 526 | 26 | yes | This file | [`test_export_puzzles.py`](/research/Optimal_strategy_for_racket_sports/test/test_export_puzzles.py) |
 | [ ] | [`index.html`](/research/Optimal_strategy_for_racket_sports/app/index.html) | code | 768 | 39 | yes | This file | None |
-| [ ] | [`README.md`](/research/Optimal_strategy_for_racket_sports/app/README.md) | doc | 176 | 5 | yes | | |
-| [ ] | [`test_export_puzzles.py`](/research/Optimal_strategy_for_racket_sports/test/test_export_puzzles.py) | test | 278 | 7 | yes | | |
+| [ ] | [`README.md`](/research/Optimal_strategy_for_racket_sports/app/README.md) | doc | 221 | 6 | yes | | |
+| [ ] | [`test_export_puzzles.py`](/research/Optimal_strategy_for_racket_sports/test/test_export_puzzles.py) | test | 516 | 13 | yes | | |
 
 - **Skipped**: `puzzles.json`, since it is generated
 - Running `export_puzzles.py` writes `export_puzzles.py.log` next to it: do not

@@ -30,6 +30,28 @@
 - The open research questions are in the Gdoc, under
   [Questions for GP](https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.a8h8vb8v4lq8#heading=h.xfydadrg3lvc)
 
+## 2027-01-02: Puzzles with the Second Bounce (#1233)
+
+- **Issue**: [#1233](https://github.com/gpsaggese/gpsaggese.github.io/issues/1233)
+- **What was done**:
+  - New model `pong_second_bounce` in `racket_config.yaml`: `pong`, but player 1
+    can play the ball until its second bounce. Only the puzzle app uses it; the
+    default is still `pong`
+  - 20 tennis and 13 pickleball puzzles replace the 40 before. Player 2 hits from
+    behind the baseline, and player 1 waits on the baseline
+  - `app/export_puzzles.py` sorts them from easy to hard, and saves the difficulty
+    and where the serve landed
+- **Why**: in real play, player 1 can hit the ball after its first bounce
+- **Our choice, which GP can change**: the second bounce in the app
+- **Results**:
+  - The best side is away from player 1 in 13 of the 14 tennis puzzles and in all 12
+    pickleball puzzles with player 1 off the center. So in pickleball the depth is
+    the real question
+  - The best target is still 3 to 6 m from the net in 11 of the 20 tennis puzzles and
+    in all 13 pickleball ones
+- **Check**: the default maps are the same as before, exactly
+- **Next**: the page, which does not show the new model yet
+
 ## 2026-12-29: The Pong Model as the Default (#1251)
 
 - **Issue**: [#1251](https://github.com/gpsaggese/gpsaggese.github.io/issues/1251):
@@ -151,8 +173,8 @@
   - `P(winner)` has no net, so the scenarios with a best region less than 3 m from the
     net are left out
   - `P(winner)` ignores the bounce, so in 28 of the 40 puzzles the best target is a
-    short ball that looks wrong to a player; the page says that it is a prototype, and
-    how to model the bounce is pending GP
+    short ball that looks wrong to a player; the page says that it is a prototype.
+    The puzzles of 2027-01-02, above, have the second bounce
 - **Right answer**: the best region of the paper, or at most 1 point of `P(winner)`
   below the best cell, since players cannot tell a smaller gap
 - **Next**: the net and the trajectory in `P(winner)` for v1.1, and the multi-turn

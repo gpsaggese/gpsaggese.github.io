@@ -460,12 +460,18 @@
         puzzle app v1.0 for tennis and pickleball (GP, meeting of 2026-12-17), in
         `app/`: puzzle mode only, with precomputed maps
     - Extension beyond #624, pending GP: player 1 can wait off the center of the
-      baseline (`player1_xy` in the utils of notebook 01), in half of the puzzles;
+      baseline (`player1_xy` in the utils of notebook 01), in 26 of the 33 puzzles;
       the default is still the center
     - Decision (2026-12-23): no puzzle with a best region less than 3 m from the
       net, since `P(winner)` has no net and no trajectory; adding them is for v1.1
-    - Pending GP: how to model the bounce, which `P(winner)` ignores, so that 28 of
-      the 40 best targets look too short to a player
+    - Decision (2027-01-02): in the app, player 2 hits from behind the baseline and
+      player 1 can play the ball until its second bounce, with the model
+      `pong_second_bounce` of `racket_config.yaml`
+      - It is our choice, only for the app, and GP can change it; the default model
+        is still `pong`, where the point ends at the first bounce
+    - Decision (2027-01-02): 20 tennis and 13 pickleball puzzles, with player 1
+      always on the baseline
+    - To do: the page, which does not show the new model yet
   - [-] [#1235](https://github.com/gpsaggese/gpsaggese.github.io/issues/1235):
         sensitivity study of the bounce: whether "aim for the middle" survives if
         player 1 can play the return after its bounce, and if player 2 hits it
