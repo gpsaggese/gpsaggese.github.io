@@ -294,11 +294,9 @@ function getVerdict(turn, cell) {
   if (turn.best_region.includes(cell)) return ["right", "Right: in the best region"];
   if (isRight(turn, cell)) return ["right", "Right: within 1 point of the best"];
   const gap = getGap(turn, cell);
-  if (gap <= MAX_CLOSE_GAP) {
-    // In points, with 1 decimal if it is not 0, as the 3 decimals of P(winner).
-    return ["close", `Close: ${Math.round(gap * 1000) / 10} points below the best`];
-  }
-  return ["wrong", "Wrong: outside the best region"];
+  // In points, with 1 decimal if it is not 0, as the 3 decimals of P(winner).
+  const distance = `${Math.round(gap * 1000) / 10} points below the best`;
+  return gap <= MAX_CLOSE_GAP ? ["close", `Close: ${distance}`] : ["wrong", `Wrong: ${distance}`];
 }
 
 function formatPercent(value) {

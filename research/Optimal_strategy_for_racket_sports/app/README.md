@@ -98,9 +98,10 @@
 - **Right, close, or wrong**:
   - **Right**: the cell is in the best region, with the rule of the paper, or its
     `P(winner)` is at most 0.01 (1 point) below the best cell
-  - **Close**: not right, and at most 0.05 (5 points) below the best cell; the page
-    says how far, e.g., "Close: 3 points below the best"
+  - **Close**: not right, and at most 0.05 (5 points) below the best cell
   - **Wrong**: the rest
+  - For close and wrong the page says how far, e.g., "Close: 3 points below the best"
+    and "Wrong: 5.8 points below the best"
   - The page compares the values rounded to 3 decimals, as in `puzzles.json`
   - The best cell is the one with the highest `P(winner)`
   - A cell is in the best region if its `P(winner)` is within 2 standard errors of
@@ -153,6 +154,13 @@
   lands just over the net
   - The scenarios with an aim point of the best region less than 3 m from the net
     are left out, and `export_puzzles.py` checks it (`MIN_NET_DISTANCE_M`)
+  - A rough check of the best targets, with gravity and air drag, and a ball with no
+    spin hit at a height of 1.0 m: all 13 pickleball shots clear the net; in tennis
+    `tennis_03`, `tennis_09`, `tennis_13`, and `tennis_15` hit it, and `tennis_04` and
+    `tennis_19` are borderline
+    - At 1.4 m, `tennis_03`, `tennis_13`, and `tennis_15` still hit it, and
+      `tennis_09` is borderline
+    - Topspin could still make these shots possible
 - **No spin**: the ball has no spin and no drag, so the time between its 2 bounces is
   the same for every return
   - This time, and the speed that the ball keeps after the bounce, are assumptions in
@@ -215,8 +223,8 @@
 | Read | File | Kind | Lines | Mins | Changed | Docs | Tests |
 | :--- | :--- | :--- | ----: | ---: | :------ | :--- | :---- |
 | [ ] | [`export_puzzles.py`](/research/Optimal_strategy_for_racket_sports/app/export_puzzles.py) | code | 526 | 26 | yes | This file | [`test_export_puzzles.py`](/research/Optimal_strategy_for_racket_sports/test/test_export_puzzles.py) |
-| [ ] | [`index.html`](/research/Optimal_strategy_for_racket_sports/app/index.html) | code | 820 | 41 | yes | This file | None |
-| [ ] | [`README.md`](/research/Optimal_strategy_for_racket_sports/app/README.md) | doc | 224 | 6 | yes | | |
+| [ ] | [`index.html`](/research/Optimal_strategy_for_racket_sports/app/index.html) | code | 818 | 41 | yes | This file | None |
+| [ ] | [`README.md`](/research/Optimal_strategy_for_racket_sports/app/README.md) | doc | 232 | 6 | yes | | |
 | [ ] | [`test_export_puzzles.py`](/research/Optimal_strategy_for_racket_sports/test/test_export_puzzles.py) | test | 516 | 13 | yes | | |
 
 - **Skipped**: `puzzles.json`, since it is generated
