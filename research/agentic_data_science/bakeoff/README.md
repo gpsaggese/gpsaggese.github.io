@@ -73,7 +73,9 @@ public benchmarks with known answers, using each benchmark's own scoring rules
 
 Every agent runs on the same 50 tasks per benchmark, listed in
 `benchmark_sample.json` (seed 0). DABstep has only 10 tasks with public answers,
-so all 10 are used.
+so all 10 are used. Two DA-Code tasks (`di-text-026`, `data-sa-061`) were removed from the
+sample because their folders ship only a `README.md` and no data, so DA-Code
+has 48 tasks; the summary counts only tasks in the sample.
 
 ```bash
 pip install -U gdown huggingface_hub brotli
@@ -131,7 +133,9 @@ bootstrap confidence interval, tokens and dollars per task, and dollars per
 correct answer. Runs on a free OpenRouter model (`...:free`) are priced at the
 paid rate of the same model, so agents can be compared on cost; get the rates
 once with `run_benchmarks.py --update-prices`. Agents work in `results/work/`, on copies of the
-data files.
+data files. The steps of each run (code, tool calls, outputs and errors, with long
+fields cut in the middle) go to `results/traces/<agent>/<benchmark>/<task_id>.json`,
+named in the run's `trace_file`, for failure analysis.
 
 A run records an `error` only when something on our side failed, such as the
 model API (a wrong key, an outage). An agent that gives up, runs out of steps,

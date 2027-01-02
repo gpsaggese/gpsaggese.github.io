@@ -112,6 +112,13 @@ that "diversity helps."
   gradient boosting) where VC dimension is less standard; use covering numbers
   or pseudo-dimension instead
 
+## Existing code
+
+- [`L05_01_03_vc_dimension_utils.py`](/msml610/tutorials/L05_statistical_learning/L05_01_03_vc_dimension_utils.py):
+  VC dimension examples
+- [`L05_01_04_growth_function_utils.py`](/msml610/tutorials/L05_statistical_learning/L05_01_04_growth_function_utils.py):
+  growth function examples
+
 ## References
 - Koltchinskii, V., & Panchenko, D. (2002). "Empirical margin distributions and
   bounding the generalization error of combined classifiers." _Annals of

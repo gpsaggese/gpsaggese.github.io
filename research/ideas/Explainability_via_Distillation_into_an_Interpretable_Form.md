@@ -86,5 +86,10 @@
     conditions, high-fidelity distillation actually reveals the network's
     true decision rule
 
+## Existing code
+
+- [`shap/`](/tutorials/shap/): SHAP, a post-hoc baseline
+- [`lime/`](/tutorials/lime/): LIME, a local surrogate baseline
+
 ## References
 - Author(s), _Title_. (Year)

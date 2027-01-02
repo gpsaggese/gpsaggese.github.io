@@ -75,3 +75,52 @@ class Test_cost_per_task(hunitest.TestCase):
             prices = radsbrube.update_prices(runs, prices_file)
         self.assertEqual(prices, {"nvidia/nemo": (1e-6, 4e-6)})
         self.assertEqual(radsbrube.load_prices(prices_file), {"nvidia/nemo": (1e-6, 4e-6)})
+
+
+    def test_paid_openrouter_without_cost(self) -> None:
+        """
+        A paid OpenRouter run with no recorded cost is priced from its tokens.
+        """
+        prices_file = os.path.join(self.get_scratch_space(), "prices.json")
+        with open(prices_file, "w", encoding="utf-8") as f:
+            json.dump({"nvidia/nemo": [1e-6, 2e-6]}, f)
+        runs = self._write([self._row("1", 1.0, "openrouter/nvidia/nemo", 1000, 500)])
+        r = radsbrube.summarize(runs, prices_file)[0]
+        self.assertAlmostEqual(r["cost_per_task"], 0.002)
+        self.assertFalse(r["priced"])
+
+
+# #############################################################################
+# Test_drop_excluded
+# #############################################################################
+
+
+class Test_drop_excluded(hunitest.TestCase):
+    def test_summary_skips_excluded_tasks(self) -> None:
+        """
+        A DA-Code task shipped without data does not count; others still do.
+        """
+        runs = os.path.join(self.get_scratch_space(), "runs.jsonl")
+        rows = [
+            {"agent": "a", "benchmark": "dacode", "task_id": "di-text-026", "score": 0.0,
+             "runtime_s": 1.0},
+            {"agent": "a", "benchmark": "dacode", "task_id": "di-text-001", "score": 1.0,
+             "runtime_s": 1.0},
+        ]
+        with open(runs, "w", encoding="utf-8") as f:
+            for r in rows:
+                f.write(json.dumps(r) + "\n")
+        r = radsbrube.summarize(runs, prices_file="missing.json")[0]
+        self.assertEqual(r["n"], 1)
+        self.assertEqual(r["accuracy"], 1.0)
+
+    def test_sample_has_no_excluded_task(self) -> None:
+        """
+        The committed sample does not list an excluded task.
+        """
+        import research.agentic_data_science.bakeoff.benchmarks as radsbben
+
+        with open(radsbben.SAMPLE_FILE, encoding="utf-8") as f:
+            sample = json.load(f)
+        for bench, ids in radsbben.EXCLUDED_TASKS.items():
+            self.assertFalse(ids & set(sample[bench]), bench)

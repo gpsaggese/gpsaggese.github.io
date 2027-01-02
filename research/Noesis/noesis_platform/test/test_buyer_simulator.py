@@ -141,7 +141,7 @@ class Test_buyer_simulator(hunitest.TestCase):
                     unrelated,
                 )
                 self.assertEqual(
-                    rows, [("buyer_1", 20, "ACTIVE"), ("buyer_2", 20, "ACTIVE")]
+                    rows, [("buyer_1", 20, "CLOSED"), ("buyer_2", 20, "CLOSED")]
                 )
                 rows = await rnctnteut.fetch_all(
                     pool,

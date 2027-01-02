@@ -91,6 +91,13 @@
     showing where a well-chosen single split is competitive with, or
     dominated by, cross-validation
 
+## Existing code
+
+- [`L05_02_02_overfitting_utils.py`](/msml610/tutorials/L05_statistical_learning/L05_02_02_overfitting_utils.py):
+  target functions and model fits to build the simulation on
+- [`L05_02_01_bias_variance_utils.py`](/msml610/tutorials/L05_statistical_learning/L05_02_01_bias_variance_utils.py):
+  bias-variance simulations
+
 ## References
 
 - Author(s), _Title_. (Year)

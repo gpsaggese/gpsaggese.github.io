@@ -86,5 +86,10 @@
   - This is the result: a documented boundary and rate-limiting safeguards
     built into the extraction flow
 
+## Existing code
+
+- [`download_with_chrome.py`](/helpers_root/dev_scripts_helpers/download/download_with_chrome.py):
+  drives a real Chrome through CDP to save pages (not an extension)
+
 ## References
 - GDPR Article 20: Right to data portability

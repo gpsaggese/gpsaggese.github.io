@@ -73,12 +73,14 @@
   - Sweeping everything costs many runs that say the same thing; the interesting
     part is where the answer changes
 - **Example**: the #694 corner sims, then one variable at a time
-  - Robust: the highest $P(\text{winner})$ is at least 0.99 in 146 of the 162
-    tennis corner runs and in 108 of the 162 pickleball ones
-  - Not robust: with a slow ball (5 m/s) and a fast player 1 (6 m/s) it is 0.047 to
-    0.705 in pickleball, depending on the serve
-  - Investigated: deep serves help player 1, since the return flies farther and
-    player 1 has more time to run (paper, Sec. VII-A); the same corner led to #789
+  - Robust: the highest $P(\text{winner})$ is at least 0.99 in 126 of the 162
+    tennis corner runs, and in 72 of the 162 pickleball ones
+  - Not robust: with a slow ball (5 m/s) it is 0.635 to 0.667 in pickleball at the
+    default speed of player 1 (3 m/s), and 0 for every serve with a fast player 1 (6
+    m/s)
+  - Investigated: with the model of the paper, `serve_landing`, deep serves help
+    player 1 in that corner, since the return flies farther and player 1 has more
+    time to run (paper, Sec. VII-A); the same corner led to #789
 - **Source**:
   [GP on #723](https://github.com/gpsaggese/gpsaggese.github.io/issues/723#issuecomment-6602349966),
   point 3;
@@ -100,7 +102,8 @@
   - The notebooks keep $v_b$, $v_p$, and $t_r$ as separate sliders, with no ratio
     slider
   - The ratio breaks with $t_r > 0$, since the reaction distance $v_p t_r$ enters,
-    and with a spread that grows with the ball speed (#723)
+    with a spread that grows with the ball speed (#723), and if player 1 can play
+    the ball after its bounce, for a time that does not depend on the speeds (#1251)
   - Results and figures: the Gdoc,
     [Experiment 4](https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.0#heading=h.xvdn4n7zo860)
 - **Source**:
@@ -116,7 +119,8 @@
   - A simple model is fast to build and to check, and it is the baseline that each
     added piece is compared with
 - **Example**:
-  - 2D, not 3D: `racket_trajectory.py` is set aside, and the bounce is ignored
+  - 2D, not 3D: `racket_trajectory.py` is set aside, and the bounce of the return
+    is ignored by default; `second_bounce` in `racket_config.yaml` turns it on
   - The spread does not depend on the ball speed (Milestone 2) or on player 2's
     movement (#714), as first approximations followed up in #723 and #786
   - A discrete grid of targets (10 x 15 cells for tennis, 9 x 10 for pickleball)
@@ -161,8 +165,9 @@
     where the long axis of the error ellipse is almost parallel to the sideline
   - Realistic player profiles from an expert who has researched this will replace
     the variants of the sweeps
-  - The variant $v_p = 3.0$ m/s of the plan is marked as an assumption, with no
-    source for the number
+  - The default $v_p = 3.0$ m/s is marked as an assumption, with no source for the
+    number: a running speed chosen by GP (#1251); $v_p = 1.5$ m/s, the default
+    before, is now a variant
 - **Source**:
   [GP in our meeting, recorded on #723](https://github.com/gpsaggese/gpsaggese.github.io/issues/723#issuecomment-6677605768),
   decisions 2 to 4; now in the Gdoc,
@@ -183,7 +188,7 @@
   - The winner widget of notebook 01 prints a line like this one, built by
     `build_settings_string()`:
     ```text
-    sport=Tennis side=deuce x1=-2.1 y1=3.2 std_x2=0.5 std_y2=1.0 ball_speed=25.0 t_r=0.2 v_p=1.5 seed=1 n_x=10 n_y=15 n_samples=5000
+    sport=Tennis side=deuce x1=-2.1 y1=3.2 std_x2=0.5 std_y2=1.0 ball_speed=25.0 t_r=0.2 v_p=3.0 seed=1 n_x=10 n_y=15 n_samples=5000 contact_y=12.9 t_b=0.0 c=0.6
     ```
   - Notebook 05 keeps one string per map in its `settings` column
     (`settings_to_string()`, `parse_settings_string()`)

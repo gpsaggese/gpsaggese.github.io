@@ -9,6 +9,9 @@ import research.Noesis.gateway.test.test_gateway_fulfillment as rnttgaful
 import asyncio
 import datetime
 from typing import Any, Dict, Optional, Tuple
+from unittest import mock
+
+import httpx
 
 import helpers.hunit_test as hunitest
 
@@ -32,7 +35,9 @@ _BODY = {
 # #############################################################################
 
 
-async def _clear_contract(gw: rnteteut.Gateway, n_tasks: int) -> int:
+async def _clear_contract(
+    gw: rnteteut.Gateway, n_tasks: int, *, buyer: Dict[str, str] = _BUYER
+) -> int:
     """
     Post a bid and an ask and return their auction-created contract id.
     """
@@ -53,7 +58,7 @@ async def _clear_contract(gw: rnteteut.Gateway, n_tasks: int) -> int:
     }
     # Submit through the same API used by the market page.
     for path, body, headers in (
-        ("/bids", bid, _BUYER),
+        ("/bids", bid, buyer),
         ("/asks", ask, _OPERATOR),
     ):
         response = await gw.http.post(path, json=body, headers=headers)
@@ -196,13 +201,17 @@ class Test_gateway_fulfillment(hunitest.TestCase):
                 )
                 for response in responses:
                     if response.status_code == 409:
-                        self.assertEqual(
+                        # The final outcome may already have closed the contract.
+                        self.assertIn(
                             response.json()["error"]["code"],
-                            "contract_capacity_exhausted",
+                            (
+                                "contract_capacity_exhausted",
+                                "contract_not_active",
+                            ),
                         )
                 self.assertEqual(len(gw.fake.calls), 2)
                 state, used, _ = await _state(gw, contract)
-                self.assertEqual((state, used), ("ACTIVE", 2))
+                self.assertEqual((state, used), ("CLOSED", 2))
                 rows = await rnctnteut.fetch_all(
                     pool,
                     "SELECT count(*) FROM requests WHERE contract_id=%s",
@@ -242,6 +251,149 @@ class Test_gateway_fulfillment(hunitest.TestCase):
                 )
                 self.assertEqual(rows, [("upstream_error", "groq", 300.0)])
                 state, used, _ = await _state(gw, contract)
-                self.assertEqual((state, used), ("ACTIVE", 1))
+                self.assertEqual((state, used), ("CLOSED", 1))
+                view = await gw.http.get("/market", headers=_BUYER)
+                row = next(
+                    c
+                    for c in view.json()["contracts"]
+                    if c["contract_id"] == contract
+                )
+                self.assertEqual(row["buyer_tasks_finished"], 1)
+                self.assertEqual(row["buyer_tasks_succeeded"], 0)
+                self.assertIsNone(row["qos_verdict"])
+
+        rnctnteut.run_with_clean_db(self, check)
+
+    def test4(self) -> None:
+        """Exercise student onboarding, isolation and restart with QoS off."""
+
+        async def check(pool: Any) -> None:
+            behaviors = {"groq": rnogafapr.FakeBehavior("Groq")}
+            async with rnteteut.running_gateway(behaviors) as gw:
+                self.assertTrue(gw.app.state.close_on_fulfillment)
+                self.assertFalse(gw.app.state.qos_enabled)
+                body = {"account_id": "student_1"}
+                denied = await gw.http.post(
+                    "/admin/buyers", json=body, headers=_BUYER
+                )
+                self.assertEqual(denied.status_code, 403)
+                created = await gw.http.post(
+                    "/admin/buyers", json=body, headers=_OPERATOR
+                )
+                self.assertEqual(created.status_code, 201)
+                self.assertEqual(created.headers["Cache-Control"], "no-store")
+                student = {
+                    "Authorization": "Bearer " + created.json()["api_key"]
+                }
+                duplicate = await gw.http.post(
+                    "/admin/buyers", json=body, headers=_OPERATOR
+                )
+                self.assertEqual(duplicate.status_code, 409)
+                contract = await _clear_contract(gw, 2, buyer=student)
+                headers = {**student, "X-Noesis-Contract": str(contract)}
+                other = await gw.http.get("/market", headers=_BUYER)
+                self.assertNotIn(
+                    contract,
+                    [c["contract_id"] for c in other.json()["contracts"]],
+                )
+                denied = await gw.http.post(
+                    "/v1/chat/completions",
+                    json=_BODY,
+                    headers=_headers(contract),
+                )
+                self.assertEqual(denied.status_code, 404)
+                first = await gw.http.post(
+                    "/v1/chat/completions", json=_BODY, headers=headers
+                )
+                self.assertEqual(first.status_code, 200)
+                self.assertTrue(first.json()["choices"][0]["message"]["content"])
+            # Restart without creating a new dev contract or reseeding the student.
+            async with (
+                gw.app.router.lifespan_context(gw.app),
+                httpx.AsyncClient(
+                    transport=gw.transport, base_url="http://test"
+                ) as client,
+            ):
+                market = (await client.get("/market", headers=student)).json()
+                self.assertEqual(len(market["bids"]), 1)
+                self.assertEqual(len(market["contracts"]), 1)
+                row = market["contracts"][0]
+                self.assertEqual(row["contract_id"], contract)
+                self.assertEqual(row["buyer_tasks_succeeded"], 1)
+                second = await client.post(
+                    "/v1/chat/completions", json=_BODY, headers=headers
+                )
+                self.assertEqual(second.status_code, 200)
+                extra = await client.post(
+                    "/v1/chat/completions", json=_BODY, headers=headers
+                )
+                self.assertEqual(extra.status_code, 409)
+                row = (await client.get("/market", headers=student)).json()[
+                    "contracts"
+                ][0]
+                self.assertEqual(row["state"], "CLOSED")
+                self.assertEqual(row["buyer_tasks_started"], 2)
+                self.assertEqual(row["buyer_tasks_finished"], 2)
+                self.assertEqual(row["buyer_tasks_succeeded"], 2)
+                self.assertIsNone(row["qos_verdict"])
+                self.assertEqual(len(gw.fake.calls), 2)
+                for table in ("contract_verdicts", "reputation_events"):
+                    rows = await rnctnteut.fetch_all(
+                        pool, f"SELECT count(*) FROM {table}"
+                    )
+                    self.assertEqual(rows, [(0,)])
+
+        rnctnteut.run_with_clean_db(self, check)
+
+    def test5(self) -> None:
+        """The final reservation alone cannot close an outstanding request."""
+
+        async def check(pool: Any) -> None:
+            async with rnteteut.running_gateway(
+                {"groq": rnogafapr.FakeBehavior("Groq")}
+            ) as gw:
+                contract = await _clear_contract(gw, 2)
+                started = asyncio.Event()
+                release = asyncio.Event()
+                call = gw.fake.call
+
+                async def delayed(*args: Any) -> Any:
+                    if not started.is_set():
+                        started.set()
+                        await release.wait()
+                    return await call(*args)
+
+                with mock.patch.object(gw.fake, "call", side_effect=delayed):
+                    pending = asyncio.create_task(
+                        gw.http.post(
+                            "/v1/chat/completions",
+                            json=_BODY,
+                            headers=_headers(contract),
+                        )
+                    )
+                    try:
+                        await asyncio.wait_for(started.wait(), timeout=5)
+                        response = await gw.http.post(
+                            "/v1/chat/completions",
+                            json=_BODY,
+                            headers=_headers(contract),
+                        )
+                        self.assertEqual(response.status_code, 200)
+                        state, used, _ = await _state(gw, contract)
+                        self.assertEqual((state, used), ("ACTIVE", 2))
+                        market = (
+                            await gw.http.get("/market", headers=_BUYER)
+                        ).json()
+                        row = next(
+                            c
+                            for c in market["contracts"]
+                            if c["contract_id"] == contract
+                        )
+                        self.assertEqual(row["buyer_tasks_finished"], 1)
+                    finally:
+                        release.set()
+                        await pending
+                state, used, _ = await _state(gw, contract)
+                self.assertEqual((state, used), ("CLOSED", 2))
 
         rnctnteut.run_with_clean_db(self, check)

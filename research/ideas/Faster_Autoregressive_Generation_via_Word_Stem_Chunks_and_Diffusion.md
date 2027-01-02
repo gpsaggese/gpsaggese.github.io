@@ -95,6 +95,11 @@
   - This is the result: a speed-quality curve for $S_2$ and a recommendation
     on which approach to pursue
 
+## Existing code
+
+- [`UmdTask658 project`](/class_project/msml610/Fall2026/projects/UmdTask658_MSML610_Fall2026_Diffusion_Autoregressive_Image_Refinement/):
+  student project, on text-to-image correction
+
 ## References
 
 - Vaswani et al., _Attention Is All You Need_. (2017)

@@ -1,0 +1,11 @@
+## Add Fall 2026 class projects and reorganize the startup SOPs
+- Add four MSML610 Fall 2026 project dirs
+  - UmdTask853 CLIP ViT-L/14 oil and gas price prediction (141 files)
+  - UmdTask1043 DoWhy project 3
+  - UmdTask1088 backtesting complexity
+  - UmdTask778 small language model for logic
+- Add the DATA605 Snorkel project and update class_project.csv
+- Reorganize the startup SOP files and add startup/todos.md
+- Add the research idea AI_Forecasting_Poll_Website.md
+- Add the root file system.analyze_disk_space_use.md
+- Move the helpers_root submodule pointer to 27a7a3a11

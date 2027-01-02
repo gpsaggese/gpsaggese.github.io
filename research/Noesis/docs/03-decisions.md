@@ -129,6 +129,7 @@
 
 ### `D9` (Spend cap deferred)
 
+- **Status**: replaced by D40 for pilot traffic
 - **Decision**: no gateway-side spend cap yet; the OpenRouter key's credit limit is
   the cap
 - **Why**: costs are tiny (220-call spike: $0.0026); the key limit is a hard stop
@@ -158,6 +159,26 @@
   (`findings/openrouter_spike.md`)
 - **Alternatives**: frontier models, whose vendors (OpenAI, Anthropic, Google) won't
   bid, so the tier would be empty or collusion-prone (`04-plan.md`, Risks)
+- **Status**: proposed
+
+### `D43` (Compare Models by Quality-Adjusted Tasks per $10)
+
+- **Decision**: compare different models by
+  `10 / cost_per_task * intelligence_index / 100`, from Artificial Analysis (AA)
+  Intelligence Index data; always report the index version and the date
+  - The buyer picks the minimum index; the script's default is 40, a judgment call
+  - The MVP keeps counting API tokens, since every seller serves one model (D20)
+  - The contract unit stays the capped completion (D19)
+- **Why**: on 2026-12-26, cheaper tokens were the worse value in 31% of the pairs
+  among 108 models (Index v5.1). Without a minimum, a model scoring 9 out of 100
+  ranks first
+- **Alternatives**: raw tokens (models use different amounts for the same job);
+  tokens weighted per model (needs weights that depend on the tasks); our own
+  benchmark (AA already publishes one)
+- **Consequences**: AA has no index for our two Llama models, and its free tier is for
+  internal use only, so the CSV table and per-model results stay out of this repo
+- **Details**: [research Gdoc](https://docs.google.com/document/d/1ABokLcDMRQBRnTncKNJrwYj6nSnLR15D4TWqIPmGx7A/edit),
+  `scripts/download_aa_models.py`, `scripts/aa_tasks_per_budget.py`
 - **Status**: proposed
 
 ### `D36` (Reject a Prompt Over the Cap, Estimated From Its Characters)
@@ -374,6 +395,35 @@
 - **Alternatives**: a separate worker process with independent fault state;
   automatic probing on every gateway start.
 - **Status**: proposed for MVP review; paid calibration remains pending.
+
+### `D40` (Reserve pilot spend before the provider call)
+
+- **Decision**: one PostgreSQL policy row holds the global, buyer and per-call
+  limits. Admission locks it, counts prior requests and holds the full per-call
+  cap. The request-log transaction replaces the hold with the reported charge
+  - A missing charge or interrupted call keeps its full hold
+  - A call that never reached a provider settles at $0 and still counts as a
+    request: OpenRouter was unreachable, or refused it with 401, 402, 404, 413,
+    422 or 429 with no sign of a provider (its name, code, or error type). Other
+    errors keep the hold, since they can follow a started generation
+  - A charge above the per-call cap stops all further admission
+  - Canaries count against the global limits only
+  - The gateway sends OpenRouter a price ceiling: half the per-call cap covers
+    the largest possible prompt (one token per UTF-8 byte plus template
+    overhead), half the completion maximum
+  - Buyer text is not stored
+- **Why**: concurrent requests and restarts cannot overspend, and an unknown
+  charge is never treated as free. Holding refused calls would let one wrong key
+  or price ceiling lock out every buyer at $0 spent
+- **Alternatives**:
+  - Rely on the OpenRouter key's credit limit (D9): no per-buyer limit, and one
+    student could use the whole budget. It remains the outer hard stop
+  - Counters in memory: lost on restart and wrong with two workers
+  - Reserve the estimated charge: the estimate can be low (D36)
+- **Consequences**: a per-call cap that is too small makes OpenRouter find no
+  eligible provider. For a 1,900-character English prompt and 256 output tokens,
+  $0.01 admitted Groq's list price on 2026-12-24; $0.001 did not
+- **Status**: proposed for MVP review; replaces D9 for pilot traffic
 
 ## OpenRouter Supply Adapter (PR_S9)
 

@@ -6,6 +6,11 @@
 - Each file describes a potential research project, study, or tutorial with
   motivation, methodology, and expected outcomes
 
+## Sources of Ideas
+- Follow up to current research directions
+- Improve / redo research ideas that were started but not done well
+- Chapters of books
+
 ## Workflows
 
 - The `/research_idea.*` skills in `.claude/skills/` automate the life cycle of an

@@ -4,9 +4,8 @@ Fetch OpenRouter endpoint prices and post them to the market as asks.
 This is the network and file side of `PR_S9`: it reads the sellers from
 `common/seed.yaml`, fetches the endpoint catalog of the served model from
 OpenRouter, and hands both to the pure adapter in `market/supply_adapter.py`.
-Run `refresh_market_supply()` once before each auction round (e.g., from the
-`PR_M7` scheduler once it exists) so OpenRouter's capacity shows up as supply
-without a manual `POST /asks` per seller.
+The PostgreSQL auction uses the async public catalog fetch below. The legacy
+in-memory book uses `refresh_market_supply()`.
 
 Import as:
 
@@ -22,6 +21,7 @@ import yaml
 
 import helpers.hdbg as hdbg
 import helpers.hprint as hprint
+
 import research.Noesis.market.batch_call_auction as rnbacaau
 import research.Noesis.market.supply_adapter as rnmasuad
 
@@ -99,6 +99,28 @@ def load_seller_supply(seed_path: str) -> List[rnmasuad.SellerSupply]:
 # #############################################################################
 
 
+def _catalog_url(base_url: str, model_id: str) -> str:
+    return f"{base_url.rstrip('/')}/models/{model_id}/endpoints"
+
+
+async def fetch_public_catalog(
+    http: httpx.AsyncClient, model_id: str
+) -> Dict[str, Any]:
+    """
+    Fetch public quotes without sharing the gateway's inference credentials.
+    """
+    response = await http.get(_catalog_url(DEFAULT_BASE_URL, model_id))
+    response.raise_for_status()
+    catalog = response.json()
+    if not isinstance(catalog, dict) or not isinstance(
+        catalog.get("data"), dict
+    ):
+        raise TypeError("Invalid endpoint catalog")
+    if catalog["data"].get("id") != model_id:
+        raise ValueError("Catalog does not describe the configured model")
+    return catalog
+
+
 def fetch_endpoint_catalog(
     http: httpx.Client,
     model_id: str,
@@ -125,9 +147,7 @@ def fetch_endpoint_catalog(
     headers = {}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
-    resp = http.get(
-        f"{base_url.rstrip('/')}/models/{model_id}/endpoints", headers=headers
-    )
+    resp = http.get(_catalog_url(base_url, model_id), headers=headers)
     _LOG.debug("status_code=%s", resp.status_code)
     resp.raise_for_status()
     catalog = resp.json()

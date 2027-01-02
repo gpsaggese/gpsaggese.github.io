@@ -127,6 +127,11 @@
   - This is the result: a closed loop between a matched contract and its
     measured fulfillment
 
+## Existing code
+
+- [`gateway/`](/research/Noesis/gateway/):
+  LLM gateway with provider routing and a request log
+
 ## References
 - OpenRouter: unified API for multiple LLM providers (for reference, not
   reuse of proprietary code)

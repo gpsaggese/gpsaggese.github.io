@@ -78,5 +78,14 @@
   - This is the result: a benchmark comparison showing whether the KB
     improves grounded, cited answers over the no-KB baseline
 
+## Existing code
+
+- [`download_academic_paper_to_md.py`](/helpers_root/dev_scripts_helpers/download/download_academic_paper_to_md.py):
+  downloads papers as Markdown
+- [`download_hn_article_to_md.py`](/helpers_root/dev_scripts_helpers/download/download_hn_article_to_md.py):
+  downloads a Hacker News thread and its article as Markdown
+- [`process_bookmarks.py`](/helpers_root/dev_scripts_helpers/download/process_bookmarks.py):
+  downloads and summarizes bookmarks
+
 ## References
 - Author(s), _Title_. (Year)

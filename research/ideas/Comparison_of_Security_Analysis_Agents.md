@@ -311,6 +311,11 @@
   - Rank agents and identify specialization
     - E.g., which agent best detects injection vs auth flaws
 
+## Existing code
+
+- [`UmdTask667 project`](/class_project/msml610/Fall2026/projects/UmdTask667_MSML610_Fall2026_Security_Agents/):
+  student project on this idea
+
 ## References
 
 - **Vulnerability Datasets**:

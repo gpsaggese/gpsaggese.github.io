@@ -108,6 +108,13 @@
   - This is the result: one shared, documented data-loading path referenced by
     name in every dependent idea file
 
+## Existing code
+
+- [`UmdTask778 project`](/class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/):
+  pipeline to train small models from scratch on math and logic, to reuse
+- [`UmdTask757 project`](/class_project/msml610/Fall2026/projects/UmdTask757_MSML610_Fall2026_trl_Project2/):
+  corpus building and DPO with `trl`
+
 ## References
 - Raffel, C., et al., _Exploring the Limits of Transfer Learning with a Unified
   Text-to-Text Transformer_ (C4). (2020)

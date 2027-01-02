@@ -11,6 +11,10 @@ and tries to reach each landing point before the ball lands, after a reaction
 time. The return is a winner if it lands in and player 1 does not reach it,
 estimated by Monte Carlo as one event.
 
+`racket_config.yaml` says where player 2 hits the return, and whether player 1 can
+also meet the ball after its bounce (#1251). By default player 2 hits from behind
+the baseline, and the point ends at the first bounce.
+
 Import as:
 
 import research.Optimal_strategy_for_racket_sports.notebooks.racket_sports_01_shot_probability_utils as rosfrsnrs0spu
@@ -19,6 +23,7 @@ import research.Optimal_strategy_for_racket_sports.notebooks.racket_sports_01_sh
 import dataclasses
 import html
 import logging
+import math
 from typing import Any, Dict, List, Optional, Tuple
 
 import helpers.hdbg as hdbg
@@ -36,12 +41,16 @@ from IPython.display import clear_output, display
 from matplotlib.axes import Axes
 
 from research.Optimal_strategy_for_racket_sports import (
+    racket_config,
     racket_params,
     racket_scoring,
     racket_strategy_utils,
 )
 
 _LOG = logging.getLogger(__name__)
+
+# The parameters of `racket_config.yaml`.
+_CONFIG = racket_config.get_racket_config()
 
 
 def init_loggers(notebook_log: logging.Logger) -> None:
@@ -278,16 +287,17 @@ def compute_flight_time(
     Compute the flight time of the return to each landing point.
 
     The ball goes in a straight line, at a constant speed, from player 2 at
-    `hitter_xy = (x1, y1)` to each landing point `(X, Y)`:
+    `hitter_xy` to each landing point `(X, Y)`:
     ```
-    T = distance((x1, y1), (X, Y)) / ball_speed
+    T = distance(hitter_xy, (X, Y)) / ball_speed
     ```
     The time uses the actual landing point, not the aim point `(x2, y2)`:
     the aim point is a latent variable, while the landing point is where the
     ball goes (GP on #690). The model is 2D: no arc, no bounce, no slowdown.
 
-    :param hitter_xy: where player 2 hits the return, the serve landing point
-        `(x1, y1)` in meters, e.g., `(-2.0, 4.8)`
+    :param hitter_xy: where player 2 hits the return, in meters, e.g., the point
+        behind the baseline of `compute_contact_point()`, or the serve landing
+        point `(-2.0, 4.8)`
     :param x: landing `x` of each sample in meters, e.g., from
         `sample_landings()`; any shape
     :param y: landing `y` of each sample in meters, same shape as `x`
@@ -404,13 +414,248 @@ def compute_is_reached(
     return is_reached
 
 
+def compute_meeting_time(
+    player_xy: Tuple[float, float],
+    contact_xy: Tuple[float, float],
+    x: np.ndarray,
+    y: np.ndarray,
+    flight_time_s: np.ndarray,
+    reaction_time_s: float,
+    move_speed_mps: float,
+    bounce_speed_mps: float,
+) -> np.ndarray:
+    """
+    Compute how long after the landing player 1 can first meet each return.
+
+    After landing at `(X, Y)`, the ball goes on along its line at `w = c * v_b`,
+    so `s` seconds later it is at `P(s) = (X, Y) + w s u`, with `u` the
+    direction of the return. Player 1 can meet it there if:
+    ```
+    distance(player_xy, P(s)) <= v_p * max(0, T + s - t_r)
+    ```
+    The meeting time is the smallest `s >= 0` for which this holds. A return is
+    then reached within a time `t_b` after the bounce if its meeting time is at
+    most `t_b`, so one call covers every `t_b`.
+
+    - `s = 0` is the rule of the current model, taken from
+      `compute_is_reached()` itself: with `t_b = 0` the 2 agree exactly
+    - Otherwise both sides are squared, which gives a quadratic equation in the
+      time since player 1 started to run (or since the landing, if later)
+    - `v_p` is constant from the end of the reaction, with no acceleration
+
+    :param player_xy: where player 1 stands
+    :param contact_xy: where player 2 hits the return
+    :param x: landing `x` of each sample in meters, any shape
+    :param y: landing `y` of each sample, same shape as `x`
+    :param flight_time_s: flight time `T` of each sample in seconds
+    :param reaction_time_s: reaction time `t_r` of player 1 in seconds
+    :param move_speed_mps: running speed `v_p` of player 1 in m/s
+    :param bounce_speed_mps: speed of the ball after the bounce, `c * v_b`
+    :return: meeting time of each sample in seconds, same shape as `x`: 0 if
+        player 1 is at the landing point in time, `inf` if they never meet the
+        ball
+    """
+    _LOG.debug(
+        hprint.to_str(
+            "player_xy contact_xy reaction_time_s move_speed_mps"
+            " bounce_speed_mps"
+        )
+    )
+    hdbg.dassert_lte(0, bounce_speed_mps, "The ball does not go backward")
+    # The rule of the current model; it also checks the inputs.
+    is_reached = compute_is_reached(
+        player_xy, x, y, flight_time_s, reaction_time_s, move_speed_mps
+    )
+    # Direction of the return, from player 2 to the landing point.
+    dx = x - contact_xy[0]
+    dy = y - contact_xy[1]
+    dist_m = np.hypot(dx, dy)
+    hdbg.dassert_lt(0, dist_m.min(), "A return cannot land where it is hit")
+    # Player 1 cannot move before the reaction ends, so start the search there
+    # if the ball has already landed: `start_s` seconds after the landing.
+    start_s = np.maximum(0.0, reaction_time_s - flight_time_s)
+    reach_m = move_speed_mps * np.maximum(0.0, flight_time_s - reaction_time_s)
+    # Ball position at the start, relative to player 1, and its velocity.
+    vel_x = bounce_speed_mps * dx / dist_m
+    vel_y = bounce_speed_mps * dy / dist_m
+    rel_x = x + vel_x * start_s - player_xy[0]
+    rel_y = y + vel_y * start_s - player_xy[1]
+    # `a tau^2 + b tau + d <= 0`, with `tau` the time since the start.
+    a = bounce_speed_mps**2 - move_speed_mps**2
+    b = 2 * (rel_x * vel_x + rel_y * vel_y - reach_m * move_speed_mps)
+    d = rel_x**2 + rel_y**2 - reach_m**2
+    discriminant = b**2 - 4 * a * d
+    # Smallest positive root, in the form that also covers `a <= 0`: a ball
+    # slower than player 1, or as fast.
+    denominator = -b + np.sqrt(np.maximum(0.0, discriminant))
+    has_root = (discriminant >= 0) & (denominator > 0)
+    tau = np.full(x.shape, np.inf)
+    np.divide(2 * d, denominator, out=tau, where=has_root)
+    # Not reached at the landing means strictly later, even when rounding puts
+    # the root at 0: `t_b = 0` stays the current model.
+    tau = np.where(d <= 0, 0.0, tau)
+    tiny = np.finfo(float).tiny
+    meeting_time_s: np.ndarray = np.where(
+        is_reached, 0.0, np.maximum(start_s + tau, tiny)
+    )
+    return meeting_time_s
+
+
+# #############################################################################
+# Player 2's contact point
+# #############################################################################
+
+
+def compute_contact_point(
+    serve_xy: Tuple[float, float],
+    side: str,
+    contact_y_m: Optional[float],
+    court: racket_params.CourtGeometry,
+) -> Tuple[float, float]:
+    """
+    Find where player 2 hits the return.
+
+    The serve goes in a straight line from the server through its landing point
+    `(x1, y1)`, and on past the bounce. Player 2 hits it on that line, at the
+    distance `contact_y_m` from the net.
+
+    :param serve_xy: where the serve lands, `(x1, y1)`, e.g., `(-2.1, 3.2)`
+    :param side: "deuce" or "ad", the side the server serves from
+    :param contact_y_m: distance of the contact point from the net in meters,
+        at least `y1`; `None` for the current model, where player 2 hits from
+        the landing point of the serve
+    :param court: court geometry, e.g., `racket_params.TENNIS.court`
+    :return: the contact point, e.g., `(-3.74, 12.9)` for the tennis default
+        serve and a contact point about 1 m behind the baseline
+    """
+    _LOG.debug(hprint.to_str("serve_xy side contact_y_m court"))
+    contact_xy = serve_xy
+    if contact_y_m is not None:
+        x1, y1 = serve_xy
+        hdbg.dassert_lte(
+            y1, contact_y_m, "Player 2 hits the serve after its bounce"
+        )
+        # The stance of the server of the notebook 01 widget, so that the line
+        # of the serve is the one that the widget draws.
+        server_x, server_y = _get_server_xy(side, court)
+        slope = (x1 - server_x) / (y1 - server_y)
+        contact_xy = (x1 + slope * (contact_y_m - y1), contact_y_m)
+    _LOG.debug("return=%s", contact_xy)
+    return contact_xy
+
+
+# #############################################################################
+# How the return is hit and played
+# #############################################################################
+
+
+# Horizontal speed after the bounce over the one before, `c`.
+DEFAULT_BOUNCE_SPEED_RATIO = _CONFIG.bounce.speed_ratio
+
+
+@dataclasses.dataclass(frozen=True)
+class ReturnParams:
+    """
+    Where player 2 hits the return, and how long player 1 can still play it.
+    """
+
+    # Distance of the contact point from the net in meters, on the line of the
+    # serve; `None` if player 2 hits from where the serve lands.
+    contact_y_m: Optional[float]
+    # How long after the landing player 1 can still meet the ball, `t_b`, in
+    # seconds; 0 if the point ends at the first bounce.
+    t_b_s: float
+    # Horizontal speed of the ball after the bounce over the one before, `c`;
+    # it has no effect with `t_b_s = 0`.
+    bounce_speed_ratio: float
+
+    def __post_init__(self) -> None:
+        """
+        Validate the values.
+        """
+        if self.contact_y_m is not None:
+            hdbg.dassert_lt(0, self.contact_y_m, "Player 2 is past the net")
+        _dassert_bounce(self.t_b_s, self.bounce_speed_ratio)
+
+
+def _dassert_bounce(t_b_s: float, bounce_speed_ratio: float) -> None:
+    """
+    Check the time after the bounce, and the speed that the ball keeps.
+
+    :param t_b_s: how long after the landing player 1 can meet the ball
+    :param bounce_speed_ratio: speed after the bounce over the one before
+    """
+    hdbg.dassert(np.isfinite(t_b_s), "t_b_s=%s must be finite", t_b_s)
+    hdbg.dassert_lte(0, t_b_s, "t_b_s must be non-negative")
+    hdbg.dassert_lt(0, bounce_speed_ratio, "The ball must go on")
+    hdbg.dassert_lte(bounce_speed_ratio, 1, "The bounce does not add speed")
+
+
+def compute_fixed_bounce_time(restitution: float, peak_height_m: float) -> float:
+    """
+    Compute the time between the 2 bounces of a ball from its peak height.
+
+    A ball that falls from the height `H` lands at the vertical speed
+    `sqrt(2 g H)`, with no drag and no spin. It leaves the court at `e` times that
+    speed, and is in the air again for:
+    ```
+    t_b = 2 e sqrt(2 H / g)
+    ```
+    So `t_b` is the same for every return, whatever its flight time. Notebook 09
+    also computes it from the flight time of each sample.
+
+    :param restitution: vertical speed after the bounce over the one before,
+        `e`, in `(0, 1]`, e.g., 0.75
+    :param peak_height_m: highest point `H` of the return in meters, e.g., 1.371
+    :return: `t_b` in seconds, e.g., 0.793
+    """
+    _LOG.debug(hprint.to_str("restitution peak_height_m"))
+    hdbg.dassert_lt(0, restitution, "The restitution must be positive")
+    hdbg.dassert_lte(restitution, 1, "The restitution is at most 1")
+    hdbg.dassert_lt(0, peak_height_m, "The peak height must be positive")
+    t_b_s: float = (
+        2
+        * restitution
+        * math.sqrt(2 * peak_height_m / racket_params.GRAVITY_MPS2)
+    )
+    return t_b_s
+
+
+def get_return_params(sport_name: str, *, model: str = "") -> ReturnParams:
+    """
+    Get how the return of a sport is hit and played, in a model.
+
+    :param sport_name: "Tennis" or "Pickleball"
+    :param model: name of the model in `racket_config.yaml`, e.g.,
+        "serve_landing"; empty for the one that runs
+    :return: the contact point of player 2, and the time after the bounce
+    """
+    _LOG.debug(hprint.to_str("sport_name model"))
+    sport = _CONFIG.get_sport(sport_name)
+    model_config = _CONFIG.get_model(model)
+    contact_y_m = None
+    if model_config.player2_hits_at == racket_config.HIT_AT_CONTACT_Y:
+        contact_y_m = sport.contact_y_m
+    t_b_s = 0.0
+    if model_config.second_bounce:
+        peak_height_m = (
+            _CONFIG.bounce.peak_height_net_ratio
+            * sport.court.net_height_center_m
+        )
+        t_b_s = compute_fixed_bounce_time(
+            sport.bounce_restitution, peak_height_m
+        )
+    return_params = ReturnParams(contact_y_m, t_b_s, _CONFIG.bounce.speed_ratio)
+    return return_params
+
+
 # #############################################################################
 # Winner probability
 # #############################################################################
 
 
 def compute_winner_probability(
-    serve_xy: Tuple[float, float],
+    hitter_xy: Tuple[float, float],
     target_xy: Tuple[float, float],
     std_xy: Tuple[float, float],
     ball_speed_mps: float,
@@ -420,29 +665,34 @@ def compute_winner_probability(
     n_samples: int,
     rng: np.random.Generator,
     *,
+    t_b_s: float = 0.0,
+    bounce_speed_ratio: float = DEFAULT_BOUNCE_SPEED_RATIO,
     player1_xy: Optional[Tuple[float, float]] = None,
 ) -> Dict[str, float]:
     """
     Estimate the probability that player 2's return is a winner.
 
-    Player 2 hits from the serve landing point `serve_xy = (x1, y1)` and aims
-    at `target_xy = (x2, y2)`; player 1 waits at `player1_xy`. Each of the
-    `n_samples` Gaussian landing points of `sample_landings()` is checked for 2
-    things, on the same sample:
+    Player 2 hits from `hitter_xy` and aims at `target_xy = (x2, y2)`; player 1
+    waits at `player1_xy`. Each of the `n_samples` Gaussian landing points of
+    `sample_landings()` is checked for 2 things, on the same sample:
     - In: it lands on player 1's half, `get_striker_half_region()`
-    - Reached: player 1 gets there in time, `compute_is_reached()`, with the
-      sample's own flight time from `compute_flight_time()`
+    - Reached: player 1 gets there in time, with the sample's own flight time
+      from `compute_flight_time()`
+      - By default before the ball lands, `compute_is_reached()`
+      - With `t_b_s > 0`, also on the path of the ball after its bounce, up to
+        `t_b_s` seconds after the landing, `compute_meeting_time()`
     A sample is a winner if it is in and not reached, as one event (GP on
     #690): `P(winner)` is the fraction of winners, never a product of the
     probabilities of 2 events like `P(in) * P(not reached)`. `P(in)` and
     `P(reached)` come from the same samples, for display only.
 
     The serve is assumed legal: the caller (the widget) checks the serve rules
-    with `check_serve()` and computes no return for a fault. Only the side of
-    the court of `serve_xy` is checked here.
+    with `check_serve()` and computes no return for a fault. The caller also
+    chooses where player 2 hits, with `compute_contact_point()`: this function
+    does not know the serve. Only the side of the court is checked here.
 
-    :param serve_xy: where the serve lands and player 2 hits from, `(x1, y1)`
-        in meters, on player 2's half (`y1 > 0`), e.g., `(-2.1, 3.2)`
+    :param hitter_xy: where player 2 hits the return in meters, on their side
+        of the net (`y > 0`), e.g., `(-3.74, 12.9)`
     :param target_xy: aim point of the return `(x2, y2)` in meters, e.g.,
         `(2.1, -10.4)`
     :param std_xy: standard deviations `(std_x2, std_y2)` of the return in
@@ -455,8 +705,12 @@ def compute_winner_probability(
     :param n_samples: number of Monte Carlo landing points, e.g., 10000
     :param rng: random generator, e.g., `np.random.default_rng(1)`; the same
         seed gives the same samples, so the same result
+    :param t_b_s: how long after the landing player 1 can still meet the ball
+        in seconds, e.g., 0.79; 0 if the point ends at the first bounce
+    :param bounce_speed_ratio: speed of the ball after the bounce over the one
+        before; it has no effect with `t_b_s = 0`
     :param player1_xy: where player 1 waits, in meters, on their half
-        (`y <= 0`), e.g., `(1.8, -6.7)`
+        (`y <= 0`), e.g., `(1.8, -6.7)`, with or without `t_b_s`
         - Default: the center of the baseline, `get_player1_xy()`, as agreed
           with GP in #624; any other position is an extension (#1233)
     :return: probabilities estimated from the same samples:
@@ -471,16 +725,17 @@ def compute_winner_probability(
     """
     _LOG.debug(
         hprint.to_str(
-            "serve_xy target_xy std_xy ball_speed_mps reaction_time_s "
-            "move_speed_mps n_samples player1_xy"
+            "hitter_xy target_xy std_xy ball_speed_mps reaction_time_s "
+            "move_speed_mps n_samples t_b_s bounce_speed_ratio player1_xy"
         )
     )
-    # Player 2 hits from their own half; the other serve rules are checked by
-    # the caller.
-    _dassert_point(serve_xy, "serve_xy")
+    # Player 2 hits from their own side, also from behind the baseline; the
+    # serve rules are checked by the caller.
+    _dassert_point(hitter_xy, "hitter_xy")
     hdbg.dassert_lt(
-        0, serve_xy[1], "The serve must land on player 2's half (y1 > 0)"
+        0, hitter_xy[1], "Player 2 must hit from their side of the net (y > 0)"
     )
+    _dassert_bounce(t_b_s, bounce_speed_ratio)
     hdbg.dassert_isinstance(
         rng, np.random.Generator, "rng must be a numpy random Generator"
     )
@@ -491,18 +746,32 @@ def compute_winner_probability(
     # Event 1, per sample: the return lands in.
     region = get_striker_half_region(court)
     is_in = region.contains(x, y)
-    # Event 2, per sample: player 1 reaches the landing point before the ball
-    # lands. The reach rule lives only in `compute_is_reached()`.
+    # Event 2, per sample: player 1 reaches the ball in time. The reach rules
+    # live only in `compute_is_reached()` and `compute_meeting_time()`.
     if player1_xy is None:
         player1_xy = get_player1_xy(court)
     _dassert_point(player1_xy, "player1_xy")
     hdbg.dassert_lte(
         player1_xy[1], 0, "Player 1 must wait on their own half (y <= 0)"
     )
-    flight_time_s = compute_flight_time(serve_xy, x, y, ball_speed_mps)
-    is_reached = compute_is_reached(
-        player1_xy, x, y, flight_time_s, reaction_time_s, move_speed_mps
-    )
+    flight_time_s = compute_flight_time(hitter_xy, x, y, ball_speed_mps)
+    if t_b_s == 0:
+        # The point ends at the first bounce.
+        is_reached = compute_is_reached(
+            player1_xy, x, y, flight_time_s, reaction_time_s, move_speed_mps
+        )
+    else:
+        meeting_time_s = compute_meeting_time(
+            player1_xy,
+            hitter_xy,
+            x,
+            y,
+            flight_time_s,
+            reaction_time_s,
+            move_speed_mps,
+            bounce_speed_ratio * ball_speed_mps,
+        )
+        is_reached = meeting_time_s <= t_b_s
     # A winner is one event on each sample: in AND not reached.
     is_winner = is_in & ~is_reached
     p_winner = float(is_winner.mean())
@@ -533,12 +802,14 @@ def compute_winner_probability(
 # - More than 1,000 samples, since `racket_params.CourtRegion.contains()`
 #   formats arrays of up to 1,000 values in a debug log even when logging is
 #   off; 5,000 costs about the same as 2,000 and halves the noise of 1,000
-HEATMAP_GRID_SIZE = {"Tennis": (10, 15), "Pickleball": (9, 10)}
-HEATMAP_N_SAMPLES = 5000
+HEATMAP_GRID_SIZE = {
+    sport.name: (sport.grid_n_x, sport.grid_n_y) for sport in _CONFIG.sports
+}
+HEATMAP_N_SAMPLES = _CONFIG.map_defaults.n_samples
 
 
 def compute_winner_heatmap(
-    serve_xy: Tuple[float, float],
+    hitter_xy: Tuple[float, float],
     std_xy: Tuple[float, float],
     ball_speed_mps: float,
     reaction_time_s: float,
@@ -549,6 +820,8 @@ def compute_winner_heatmap(
     n_samples: int,
     seed: int,
     *,
+    t_b_s: float = 0.0,
+    bounce_speed_ratio: float = DEFAULT_BOUNCE_SPEED_RATIO,
     player1_xy: Optional[Tuple[float, float]] = None,
 ) -> pd.DataFrame:
     """
@@ -563,8 +836,8 @@ def compute_winner_heatmap(
     differ only because of where they aim, not because of sampling noise, so
     the map is smooth and the best target is a fair comparison.
 
-    :param serve_xy: where the serve lands and player 2 hits from, `(x1, y1)`
-        in meters, on player 2's half, e.g., `(-2.1, 3.2)`
+    :param hitter_xy: where player 2 hits the return in meters, on their side
+        of the net, from `compute_contact_point()`, e.g., `(-3.74, 12.9)`
     :param std_xy: standard deviations `(std_x2, std_y2)` of the return in
         meters, e.g., `(0.5, 1.0)`
     :param ball_speed_mps: speed of the return in m/s, e.g., 25.0 for tennis
@@ -577,6 +850,10 @@ def compute_winner_heatmap(
     :param n_samples: Monte Carlo samples per target, e.g., 5000; more than
         1,000 keeps each target fast (see `HEATMAP_N_SAMPLES`)
     :param seed: seed of the generator, the same for every target, e.g., 1
+    :param t_b_s: how long after the landing player 1 can still meet the ball
+        in seconds, e.g., 0.79; 0 if the point ends at the first bounce
+    :param bounce_speed_ratio: speed of the ball after the bounce over the one
+        before; it has no effect with `t_b_s = 0`
     :param player1_xy: where player 1 waits, as in
         `compute_winner_probability()`
         - Default: the center of the baseline, `get_player1_xy()`
@@ -586,7 +863,7 @@ def compute_winner_heatmap(
         cell), and `p_winner`, `p_winner_se`, `p_in`, `p_reached`
     """
     _LOG.debug(
-        hprint.to_str("serve_xy std_xy n_x n_y n_samples seed player1_xy")
+        hprint.to_str("hitter_xy std_xy n_x n_y n_samples seed t_b_s player1_xy")
     )
     # `make_target_grid()` checks only that the sizes are positive, and
     # `default_rng()` also accepts arrays and `None` as a seed.
@@ -602,7 +879,7 @@ def compute_winner_heatmap(
     for target_xy in zip(grid["x_m"], grid["y_m"]):
         rng = np.random.default_rng(seed)
         result = compute_winner_probability(
-            serve_xy,
+            hitter_xy,
             target_xy,
             std_xy,
             ball_speed_mps,
@@ -611,6 +888,8 @@ def compute_winner_heatmap(
             court,
             n_samples,
             rng,
+            t_b_s=t_b_s,
+            bounce_speed_ratio=bounce_speed_ratio,
             player1_xy=player1_xy,
         )
         rows.append(result)
@@ -622,7 +901,7 @@ def compute_winner_heatmap(
 
 # A target is in the best region if it is within this many standard errors
 # of the highest `P(winner)` (decision D28).
-_BEST_REGION_N_SE = 2.0
+_BEST_REGION_N_SE = _CONFIG.map_defaults.best_region_n_se
 
 
 def find_best_region(heatmap: pd.DataFrame) -> np.ndarray:
@@ -819,7 +1098,9 @@ def plot_winner_heatmap(
     ax: Axes,
     heatmap: pd.DataFrame,
     court: racket_params.CourtGeometry,
-    serve_xy: Tuple[float, float],
+    hitter_xy: Tuple[float, float],
+    *,
+    mark_best: bool = True,
 ) -> None:
     """
     Draw the probability of a winner of every target on the court.
@@ -834,20 +1115,22 @@ def plot_winner_heatmap(
     - The best region (`find_best_region()`) outlined in black, and the best
       target (`find_best_target()`), its middle, as a black star with a white
       edge, both in `HEATMAP_BEST_COLOR`
-    - Player 1 at `get_player1_xy()` and player 2 at `serve_xy`
+    - Player 1 at `get_player1_xy()` and player 2 at `hitter_xy`
 
     :param ax: axes to draw on
     :param heatmap: a full grid from `compute_winner_heatmap()`
     :param court: court geometry, the same as for `heatmap`
-    :param serve_xy: where player 2 hits from, `(x1, y1)`, the same as for
-        `heatmap`
+    :param hitter_xy: where player 2 hits from, the same as for `heatmap`; the
+        axes grow if it is outside the drawing of the court
+    :param mark_best: draw the outline and the star; False where every target
+        has `P(winner) = 0`, so none is the best
     """
     hdbg.dassert_isinstance(
         heatmap, pd.DataFrame, "heatmap must be a pandas DataFrame"
     )
     # Log the shape only once it is known to exist.
-    _LOG.debug(hprint.to_str("heatmap.shape serve_xy"))
-    _dassert_point(serve_xy, "serve_xy")
+    _LOG.debug(hprint.to_str("heatmap.shape hitter_xy"))
+    _dassert_point(hitter_xy, "hitter_xy")
     for column in ("cell_id", "x_min", "x_max", "y_min", "y_max"):
         hdbg.dassert_in(column, heatmap.columns, "Missing heatmap column")
     # Cell edges of the regular grid of `make_target_grid()`.
@@ -880,40 +1163,50 @@ def plot_winner_heatmap(
     plt.colorbar(mesh, ax=ax, label="P(winner)")
     racket_strategy_utils.draw_court(ax, court)
     draw_center_service_line(ax, court)
-    # The outline of the best region, in the same cell order as `values`;
-    # `find_best_region()` also checks the other columns.
-    in_region = find_best_region(heatmap)[order].reshape(n_y, n_x)
-    segments = _get_region_outline(in_region, x_edges, y_edges)
-    outline = mcollections.LineCollection(
-        segments,
-        colors=HEATMAP_BEST_COLOR,
-        linewidths=2.0,
-        label=(
-            f"best region: within {_BEST_REGION_N_SE:g} SE of the highest"
-            f" ({int(in_region.sum())} cells)"
-        ),
-        zorder=3,
-    )
-    ax.add_collection(outline)
-    # The best target and the two players, above the cells and the lines. The
-    # white edge keeps the black star visible on the dark green of the best
-    # cells.
-    best = find_best_target(heatmap)
-    ax.plot(
-        best["x_m"],
-        best["y_m"],
-        "*",
-        markersize=18,
-        color=HEATMAP_BEST_COLOR,
-        markeredgecolor="white",
-        label=(
-            f"best target (middle of the region), P(winner) ="
-            f" {best['p_winner']:.3f} +- {best['p_winner_se']:.3f}"
-        ),
-        zorder=4,
-    )
+    if mark_best:
+        # The outline of the best region, in the same cell order as `values`;
+        # `find_best_region()` also checks the other columns.
+        in_region = find_best_region(heatmap)[order].reshape(n_y, n_x)
+        segments = _get_region_outline(in_region, x_edges, y_edges)
+        outline = mcollections.LineCollection(
+            segments,
+            colors=HEATMAP_BEST_COLOR,
+            linewidths=2.0,
+            label=(
+                f"best region: within {_BEST_REGION_N_SE:g} SE of the highest"
+                f" ({int(in_region.sum())} cells)"
+            ),
+            zorder=3,
+        )
+        ax.add_collection(outline)
+        # The best target, above the cells and the lines. The white edge keeps the
+        # black star visible on the dark green of the best cells.
+        best = find_best_target(heatmap)
+        ax.plot(
+            best["x_m"],
+            best["y_m"],
+            "*",
+            markersize=18,
+            color=HEATMAP_BEST_COLOR,
+            markeredgecolor="white",
+            label=(
+                f"best target (middle of the region), P(winner) ="
+                f" {best['p_winner']:.3f} +- {best['p_winner_se']:.3f}"
+            ),
+            zorder=4,
+        )
+    # The two players, also above the cells and the lines.
     ax.plot(*get_player1_xy(court), "o", color="tab:blue", label="player 1")
-    ax.plot(*serve_xy, "o", color="tab:orange", label="player 2")
+    ax.plot(*hitter_xy, "o", color="tab:orange", label="player 2")
+    # The frame is 1 m wider than the court, and a contact point behind the
+    # baseline can be outside it, e.g., x = -7.5 m after a wide serve in tennis.
+    margin_m = 0.5
+    x_min, x_max = ax.get_xlim()
+    y_min, y_max = ax.get_ylim()
+    ax.set_xlim(
+        min(x_min, hitter_xy[0] - margin_m), max(x_max, hitter_xy[0] + margin_m)
+    )
+    ax.set_ylim(y_min, max(y_max, hitter_xy[1] + margin_m))
     ax.legend(loc="upper right", fontsize=9)
 
 
@@ -983,8 +1276,9 @@ def _get_server_xy(
     _LOG.debug(hprint.to_str("side court"))
     hdbg.dassert_in(side, ("deuce", "ad"), "Invalid serve side")
     # Player 1 faces +y, so their right-hand (deuce) half is at x > 0.
-    x = 0.5 if side == "deuce" else -0.5
-    server_xy = (x, -court.length_m / 2 - 0.3)
+    server_x = _CONFIG.notebook_01.server_x_m
+    x = server_x if side == "deuce" else -server_x
+    server_xy = (x, -court.length_m / 2 - _CONFIG.notebook_01.server_behind_m)
     _LOG.debug("return=%s", server_xy)
     return server_xy
 
@@ -1269,7 +1563,7 @@ def _build_fault_text(
 
 
 def _build_shared_controls(
-    court: racket_params.CourtGeometry,
+    sport: racket_params.SportParams,
 ) -> Dict[str, Tuple[Any, Any]]:
     """
     Build the controls that Cell 1.1 and Cell 2.1 share.
@@ -1279,44 +1573,62 @@ def _build_shared_controls(
     - `std_x2`, `std_y2`: the spread of the return
     - `seed`: the seed of the Monte Carlo samples, placed last by both widgets
 
-    :param court: court geometry, for the slider ranges and the start of the
-        serve
+    :param sport: sport, for the slider ranges and the start of the serve
     :return: `{name: (control, box)}` for "side", "x1", "y1", "std_x2",
         "std_y2", and "seed": the control to read, and the box to display;
         the side toggle is both
     """
-    _LOG.debug(hprint.to_str("court"))
-    half_width = court.width_m / 2
-    half_length = court.length_m / 2
+    _LOG.debug(hprint.to_str("sport"))
+    half_width = sport.court.width_m / 2
+    half_length = sport.court.length_m / 2
+    ranges = _CONFIG.notebook_01
+    defaults = _CONFIG.map_defaults
     # Side of the serve: it decides where the server stands and which box is
     # legal.
     side_toggle = ipywidgets.ToggleButtons(
-        options=["deuce", "ad"], value="deuce", description="side"
+        options=["deuce", "ad"], value=defaults.side, description="side"
     )
     # Serve sliders: `(x1, y1)` anywhere on player 2's half, so faults are
-    # possible, starting in the middle of the deuce service box. `x1` spans the
-    # singles court from sideline to sideline; `y1` goes from 0.1 m past the
-    # net (never on the net line) to the baseline.
-    x1_init = round(-half_width / 2, 1)
+    # possible, starting at the default serve, the middle of the deuce service
+    # box. `x1` spans the singles court from sideline to sideline; `y1` goes
+    # from 0.1 m past the net (never on the net line) to the baseline.
+    x1_init, y1_init = _CONFIG.get_sport(sport.name).serve.get_xy(
+        defaults.serve_name, defaults.side
+    )
     x1_slider, x1_box = htutori.build_widget_control(
         "x1", "serve x", -half_width, half_width, 0.1, x1_init
     )
-    y1_init = round((court.non_volley_zone_m + court.service_line_m) / 2, 1)
     y1_slider, y1_box = htutori.build_widget_control(
-        "y1", "serve y", 0.1, half_length, 0.1, y1_init
+        "y1", "serve y", ranges.y1_min_m, half_length, 0.1, y1_init
     )
     # Spread of the return: a std must be strictly positive. From 0.1 m (a
     # very precise player) to 3 m (a wild shot, wider than a service box).
     std_x2_slider, std_x2_box = htutori.build_widget_control(
-        "std_x2", "return std x", 0.1, 3.0, 0.1, 0.5
+        "std_x2",
+        "return std x",
+        ranges.std_min_m,
+        ranges.std_max_m,
+        0.1,
+        defaults.std_x2_m,
     )
     std_y2_slider, std_y2_box = htutori.build_widget_control(
-        "std_y2", "return std y", 0.1, 3.0, 0.1, 1.0
+        "std_y2",
+        "return std y",
+        ranges.std_min_m,
+        ranges.std_max_m,
+        0.1,
+        defaults.std_y2_m,
     )
     # Seed of the Monte Carlo samples, placed last as the notebook rules ask;
     # 101 seeds are plenty to see the sampling noise.
     seed_slider, seed_box = htutori.build_widget_control(
-        "seed", "random seed", 0, 100, 1, 1, is_float=False
+        "seed",
+        "random seed",
+        ranges.seed_min,
+        ranges.seed_max,
+        1,
+        defaults.seed,
+        is_float=False,
     )
     controls: Dict[str, Tuple[Any, Any]] = {
         "side": (side_toggle, side_toggle),
@@ -1397,23 +1709,24 @@ def cell1_1_plot_shot_widget(
     half_length = court.length_m / 2
     # Enough Monte Carlo points for a standard error of at most 0.016, few
     # enough to keep the scatter readable.
-    n_samples = 1000
+    n_samples = _CONFIG.notebook_01.shot_n_samples
     # The side of the serve, the serve sliders, the spread of the return, and
     # the seed, shared with Cell 2.1.
-    shared = _build_shared_controls(court)
+    shared = _build_shared_controls(sport)
     side_toggle = shared["side"][0]
     x1_slider, x1_box = shared["x1"]
     y1_slider, y1_box = shared["y1"]
     # Return sliders: `(x2, y2)` on player 1's side (`y2 <= 0`), up to 2 m
     # outside the sidelines and the baseline, so out shots can be explored,
     # starting 1.5 m inside the baseline.
-    x2_init = round(half_width / 2, 1)
+    margin = _CONFIG.notebook_01.target_margin_m
+    x2_init = round(half_width * _CONFIG.notebook_01.shot_target_x_frac, 1)
     x2_slider, x2_box = htutori.build_widget_control(
-        "x2", "return x", -half_width - 2, half_width + 2, 0.1, x2_init
+        "x2", "return x", -half_width - margin, half_width + margin, 0.1, x2_init
     )
-    y2_init = round(-half_length + 1.5, 1)
+    y2_init = round(-half_length + _CONFIG.notebook_01.shot_target_inset_m, 1)
     y2_slider, y2_box = htutori.build_widget_control(
-        "y2", "return y", -half_length - 2, 0.0, 0.1, y2_init
+        "y2", "return y", -half_length - margin, 0.0, 0.1, y2_init
     )
     std_x2_slider, std_x2_box = shared["std_x2"]
     std_y2_slider, std_y2_box = shared["std_y2"]
@@ -1503,7 +1816,9 @@ def cell1_1_plot_shot_widget(
 
 # Default ball speed of the return per sport, in m/s (decision D8):
 # illustrative values, well under each sport's `max_ball_speed_mps`.
-WINNER_BALL_SPEED_MPS = {"Tennis": 25.0, "Pickleball": 12.0}
+WINNER_BALL_SPEED_MPS = {
+    sport.name: sport.ball_speed_mps for sport in _CONFIG.sports
+}
 
 
 def build_settings_string(
@@ -1517,15 +1832,24 @@ def build_settings_string(
     seed: int,
     grid_size: Tuple[int, int],
     n_samples: int,
+    *,
+    contact_y_m: Optional[float] = None,
+    t_b_s: float = 0.0,
+    bounce_speed_ratio: float = DEFAULT_BOUNCE_SPEED_RATIO,
 ) -> str:
     """
     Build the one-line settings string of the winner widget.
 
     It lists every control as `name=value`, in the order of the controls, then
-    the grid size and the samples per target, so a result copied into the
-    Gdoc can be reproduced exactly (GP on #694). Each float is written with
-    `repr()`, the shortest text that reads back as the same float, e.g.,
-    "-2.1" and not "-2.10".
+    the grid size, the samples per target, and how the return is hit and played
+    (`contact_y`, `t_b`, and `c`), so a result copied into the Gdoc can be
+    reproduced exactly (GP on #694). Each float is written with `repr()`, the
+    shortest text that reads back as the same float, e.g., "-2.1" and not
+    "-2.10".
+
+    The last 3 are left out if player 2 hits from where the serve lands and the
+    point ends at the first bounce: this was the only model before #1251, so a
+    string without them, e.g., in the Gdoc, still means the same map.
 
     :param sport_name: name of the sport, e.g., "Tennis"
     :param side: "deuce" or "ad", the side the server serves from
@@ -1537,9 +1861,13 @@ def build_settings_string(
     :param seed: seed of the Monte Carlo samples
     :param grid_size: grid `(n_x, n_y)` of the map, e.g., `(10, 15)`
     :param n_samples: Monte Carlo samples per target, e.g., 5000
+    :param contact_y_m: distance of player 2's contact point from the net, or
+        `None` if they hit from where the serve lands
+    :param t_b_s: how long after the landing player 1 can still meet the ball
+    :param bounce_speed_ratio: speed after the bounce over the one before
     :return: e.g., "sport=Tennis side=deuce x1=-2.1 y1=3.2 std_x2=0.5
-        std_y2=1.0 ball_speed=25.0 t_r=0.2 v_p=1.5 seed=1 n_x=10 n_y=15
-        n_samples=5000"
+        std_y2=1.0 ball_speed=25.0 t_r=0.2 v_p=3.0 seed=1 n_x=10 n_y=15
+        n_samples=5000 contact_y=12.9 t_b=0.0 c=0.6"
     """
     _LOG.debug(
         hprint.to_str("sport_name side serve_xy std_xy seed grid_size n_samples")
@@ -1559,6 +1887,13 @@ def build_settings_string(
         ("n_y", str(int(grid_size[1]))),
         ("n_samples", str(int(n_samples))),
     ]
+    if contact_y_m is not None or t_b_s != 0:
+        contact_y = "none" if contact_y_m is None else repr(float(contact_y_m))
+        values += [
+            ("contact_y", contact_y),
+            ("t_b", repr(float(t_b_s))),
+            ("c", repr(float(bounce_speed_ratio))),
+        ]
     settings = " ".join(f"{name}={value}" for name, value in values)
     _LOG.debug("return=%s", settings)
     return settings
@@ -1685,11 +2020,11 @@ def cell2_1_plot_winner_widget(
     Build the winner probability widget for `sport` and display it.
 
     Player 1 serves from the chosen side to `(x1, y1)`, with the serve rules
-    of Cell 1.1. If the serve is in, player 2 returns from `(x1, y1)`, and
-    every target of a grid over player 1's half gets its probability of a
-    winner, from the spread `(std_x2, std_y2)`, the ball speed, and player 1's
-    reaction time `t_r` and running speed `v_p`. Every control change redraws
-    a 1 x 2 figure:
+    of Cell 1.1. If the serve is in, player 2 returns it from the contact point
+    of `get_return_params()`, and every target of a grid over player 1's half
+    gets its probability of a winner, from the spread `(std_x2, std_y2)`, the
+    ball speed, and player 1's reaction time `t_r` and running speed `v_p`.
+    Every control change redraws a 1 x 2 figure:
     - Court: the map of `P(winner)` from `plot_winner_heatmap()`, with the
       best region and the best target; for a fault, the fault as in Cell 1.1,
       and no map
@@ -1711,20 +2046,24 @@ def cell2_1_plot_winner_widget(
     # Grid and samples per target of the map (decision D24).
     n_x, n_y = HEATMAP_GRID_SIZE[sport.name]
     n_samples = HEATMAP_N_SAMPLES
+    # Where player 2 hits, and what player 1 can do after the bounce: from the
+    # configuration, with no control; the settings string shows them.
+    return_params = get_return_params(sport.name)
     # The side of the serve, the serve sliders, the spread of the return, and
     # the seed, as in Cell 1.1; the spread does not depend on the ball speed
     # (decision D9, #723).
-    shared = _build_shared_controls(court)
+    shared = _build_shared_controls(sport)
     side_toggle = shared["side"][0]
     x1_slider, x1_box = shared["x1"]
     y1_slider, y1_box = shared["y1"]
     std_x2_slider, std_x2_box = shared["std_x2"]
     std_y2_slider, std_y2_box = shared["std_y2"]
+    ranges = _CONFIG.notebook_01
     # Ball speed of the return, from a slow 5 m/s to the sport's fastest ball.
     ball_speed_slider, ball_speed_box = htutori.build_widget_control(
         "ball_speed",
         "ball speed (m/s)",
-        5.0,
+        ranges.ball_speed_min_mps,
         sport.max_ball_speed_mps,
         0.5,
         WINNER_BALL_SPEED_MPS[sport.name],
@@ -1733,10 +2072,20 @@ def cell2_1_plot_winner_widget(
     # `racket_params.DEFAULT_PLAYER` (decision D8); `v_p = 0` means that
     # player 1 does not move.
     t_r_slider, t_r_box = htutori.build_widget_control(
-        "t_r", "reaction time (s)", 0.0, 1.0, 0.05, 0.2
+        "t_r",
+        "reaction time (s)",
+        ranges.t_r_min_s,
+        ranges.t_r_max_s,
+        0.05,
+        racket_params.DEFAULT_PLAYER.reaction_time_s,
     )
     v_p_slider, v_p_box = htutori.build_widget_control(
-        "v_p", "player 1 speed (m/s)", 0.0, 6.0, 0.1, 1.5
+        "v_p",
+        "player 1 speed (m/s)",
+        ranges.v_p_min_mps,
+        ranges.v_p_max_mps,
+        0.1,
+        racket_params.DEFAULT_PLAYER.move_speed_mps,
     )
     seed_slider, seed_box = shared["seed"]
     output = ipywidgets.Output()
@@ -1778,6 +2127,9 @@ def cell2_1_plot_winner_widget(
                 seed,
                 (n_x, n_y),
                 n_samples,
+                contact_y_m=return_params.contact_y_m,
+                t_b_s=return_params.t_b_s,
+                bounce_speed_ratio=return_params.bounce_speed_ratio,
             )
             settings_line.value = (
                 f"settings: <code>{html.escape(settings)}</code>"
@@ -1800,8 +2152,11 @@ def cell2_1_plot_winner_widget(
             else:
                 # `P(winner)` of every target of the grid, then the map with
                 # the best region, the best target, and the two players.
+                hitter_xy = compute_contact_point(
+                    serve_xy, side, return_params.contact_y_m, court
+                )
                 heatmap = compute_winner_heatmap(
-                    serve_xy,
+                    hitter_xy,
                     std_xy,
                     ball_speed_mps,
                     reaction_time_s,
@@ -1811,8 +2166,10 @@ def cell2_1_plot_winner_widget(
                     n_y,
                     n_samples,
                     seed,
+                    t_b_s=return_params.t_b_s,
+                    bounce_speed_ratio=return_params.bounce_speed_ratio,
                 )
-                plot_winner_heatmap(ax_court, heatmap, court, serve_xy)
+                plot_winner_heatmap(ax_court, heatmap, court, hitter_xy)
                 _draw_service_box(ax_court, box)
                 # The legend goes to the comments panel, below. The star's
                 # label repeats `P(winner)` with a standard error of 0 when

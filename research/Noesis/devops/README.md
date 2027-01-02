@@ -46,6 +46,87 @@ rounds and PENDING contracts. Set `NOESIS_AUCTION_INTERVAL_SECONDS` in
   from the market page before running the command. The first valid request
   activates the contract; each admitted request consumes one task.
 
+## Student buyers
+
+From a private operator shell with the Compose credentials loaded, issue one
+key per student. Use an opaque participant ID and a new file for each key.
+
+```bash
+(set -C; umask 077
+curl -fsS http://127.0.0.1:8001/admin/buyers \
+  -H "Authorization: Bearer ${NOESIS_OPERATOR_KEY}" \
+  -H "Content-Type: application/json" \
+  -d '{"account_id":"student_01"}' > student_01.json)
+```
+
+Keep the response outside the repository and transfer only the buyer key
+privately. The database stores its hash. Reusing an account ID returns HTTP
+409 and preserves the original key. The operator credential stays with the
+operator.
+
+Students sign in at the order page with their key, submit a bid, then select
+the matching bid under **Contracts**. Install the Python `openai` package,
+set `NOESIS_BUYER_KEY` privately and run the generated example. For a remote
+pilot, set `NOESIS_GATEWAY_URL` to the trusted HTTPS gateway base ending in
+`/v1` before starting Compose. The example disables automatic retries because
+each admission uses one task. A failed provider response also uses a task.
+
+With `NOESIS_QOS_MODE=off`, the last recorded outcome closes a fully consumed
+auction contract. An outstanding request keeps it active. With monitoring
+enabled, the checker controls closure and records its own verdict.
+
+## Pilot limits
+
+The gateway enforces request and spend limits shared by all its workers and
+kept across restarts. Scripted runs have defaults. With
+`NOESIS_GATEWAY_FACTORY=build_default_app` the gateway refuses to start until
+the private `.env` sets all five:
+
+| Variable | Limits |
+| :-- | :-- |
+| `NOESIS_SPEND_CAP_USD` | Total provider spend |
+| `NOESIS_PILOT_MAX_REQUESTS` | Total requests, canaries included |
+| `NOESIS_PILOT_BUYER_CAP_USD` | Spend per buyer |
+| `NOESIS_PILOT_BUYER_MAX_REQUESTS` | Requests per buyer |
+| `NOESIS_PILOT_CALL_CAP_USD` | Amount held for each call until its charge is known |
+
+- The first start stores the limits. A later start with different values fails;
+  use a fresh Compose project for a new pilot
+- A call whose charge is never reported keeps its full hold. Compare it with the
+  OpenRouter activity page; do not edit the ledger
+- A call OpenRouter refuses before reaching a provider costs $0 and releases its
+  hold. It still uses one request from the limits
+- The per-call cap also limits which providers OpenRouter may use. If every call
+  fails with no eligible provider, the cap is below their list price
+- The calibration CLI does not use these limits
+
+Sign in to the market page as the operator and open **Operations**, or read the
+same data directly:
+
+```bash
+curl -fsS http://localhost:8001/admin/pilot \
+  -H "Authorization: Bearer ${NOESIS_OPERATOR_KEY}"
+```
+
+## Automatic OpenRouter supply
+
+The order service defaults to manual offers. For automatic supply, set
+`NOESIS_GATEWAY_FACTORY=build_default_app` and `NOESIS_SUPPLY_MODE=openrouter`
+in the private Compose environment. The gateway needs its own OpenRouter key.
+The order service reads public quotes for the same model without that key.
+Monitoring can stay off.
+
+The worker fetches a catalog at startup and every 30 seconds by default.
+`NOESIS_SUPPLY_REFRESH_SECONDS` changes this interval. Each configured, priced
+endpoint gets a standing offer of up to 60 tasks. The lot size is a pilot
+assumption. Prices use the existing 1,000 prompt and 256 completion token
+allowances. A refresh preserves partial allocations and replaces changed
+prices only for the remaining quantity. Exhausted lots can renew on the next
+refresh. A missing endpoint withdraws its managed offer immediately. Failed
+refreshes leave offers valid for at most three intervals after the last success.
+Manual offers stay independent. Use the operator market page to inspect supply
+before submitting a bid. The scripted simulator has its own supply configuration.
+
 ## Contract QoS
 
 - The gateway can run the existing prober and checker on activated contracts
@@ -80,8 +161,8 @@ rounds and PENDING contracts. Set `NOESIS_AUCTION_INTERVAL_SECONDS` in
 Open the order API at `http://localhost:8000/docs` and the gateway at
 `http://localhost:8001/docs`. Buyers submit bids and the operator submits asks
 for seeded sellers. Both processes use the same database. The gateway initializes
-its schema before the order API starts. The default demo gateway uses a scripted
-Groq provider. For live requests, set `NOESIS_GATEWAY_FACTORY=build_default_app`
+its schema before the order API starts. The default demo gateway uses scripted
+Groq and Together providers. For live requests, set `NOESIS_GATEWAY_FACTORY=build_default_app`
 and `OPENROUTER_API_KEY` in the Compose environment and run the same up command.
 
 ```bash

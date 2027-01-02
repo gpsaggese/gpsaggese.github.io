@@ -156,6 +156,13 @@
     new components
   - Base the generation on similar patterns in the knowledge base
 
+## Existing code
+
+- [`UmdTask745 project`](/class_project/msml610/Fall2026/projects/UmdTask745_MSML610_Fall2026_AI_Knowledge_Management_Development/):
+  student project on this idea
+- [`TutorTask130 project`](/class_project/data605/Spring2025/projects/TutorTask130_Spring2025_Enterprise-Scale_Bitcoin_Data_Knowledge_Graph_with_LlamaIndex/):
+  knowledge graph built with LlamaIndex
+
 ## References
 
 - Robillard et al., _Recommendation Systems for Software Engineering_, IEEE Software,

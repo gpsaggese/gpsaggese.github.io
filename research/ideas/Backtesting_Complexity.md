@@ -97,6 +97,13 @@
   - This is the result: a corrected performance estimate for the selected
     strategy and a first formal statement of the selection bias
 
+## Existing code
+
+- [`UmdTask1088 project`](/class_project/msml610/Fall2026/projects/UmdTask1088_MSML610_Fall2026_Backtesting_Complexity/):
+  student project on this idea
+- [`L02_01_strategy_backtesting_utils.py`](/book_Modern_AI_for_Finance/tutorials/L02_strategy_backtesting/L02_01_strategy_backtesting_utils.py):
+  expected max Sharpe ratio and deflated Sharpe ratio
+
 ## References
 
 - TBD

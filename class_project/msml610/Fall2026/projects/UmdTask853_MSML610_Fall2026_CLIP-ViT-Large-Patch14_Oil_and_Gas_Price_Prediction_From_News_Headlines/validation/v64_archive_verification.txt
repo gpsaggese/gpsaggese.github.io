@@ -1,0 +1,12 @@
+{
+  "forecast_rows": 21996,
+  "metric_rows_verified": 882,
+  "paired_point_estimates_verified": 630,
+  "first_origin": "2021-01-04",
+  "last_origin": "2025-12-31",
+  "limitations": "Point estimates and arithmetic verified; no independent retraining, interval recreation, or historical source-vintage audit."
+}
+{'forecast_rows': 21996, 'metric_rows_verified': 882, 'paired_point_estimates_verified': 630, 'first_origin': '2021-01-04', 'last_origin': '2025-12-31', 'limitations': 'Point estimates and arithmetic verified; no independent retraining, interval recreation, or historical source-vintage audit.'}
+Standalone notebook code cells executed with headless plotting and a display stub; not a Jupyter/Docker execution.
+Archive regression test invoked directly and passed. All 18 asset/horizon replay selectors rendered or queried.
+PASS: synthetic replay, matured-label guard, train-only PCA, gate bounds, missing-news numerical fallback

@@ -6,11 +6,14 @@ Import as:
 import research.Optimal_strategy_for_racket_sports.test.test_racket_sports_05_variable_sensitivity_utils as rosfrsttrs0vsu
 """
 
+import contextlib
 import dataclasses
 import logging
 import os
-from typing import Any, Dict
+import unittest.mock as umock
+from typing import Any, Dict, Iterator, Tuple
 
+import helpers.hio as hio
 import helpers.hunit_test as hunitest
 import matplotlib
 import matplotlib.patches as mpatches
@@ -18,7 +21,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from research.Optimal_strategy_for_racket_sports import racket_params
+from research.Optimal_strategy_for_racket_sports import (
+    racket_config,
+    racket_params,
+    racket_scoring,
+)
 from research.Optimal_strategy_for_racket_sports.notebooks import (
     racket_sports_01_shot_probability_utils,
     racket_sports_05_variable_sensitivity_utils,
@@ -28,6 +35,25 @@ _LOG = logging.getLogger(__name__)
 
 # Use the non-interactive backend so the figures render without a display.
 matplotlib.use("Agg")
+
+
+@contextlib.contextmanager
+def _use_model(model: str) -> Iterator[None]:
+    """
+    Make the defaults of the notebook 05 utils those of a model.
+
+    :param model: name of the model, e.g., "serve_landing"
+    """
+    config = dataclasses.replace(racket_config.get_racket_config(), model=model)
+    with (
+        umock.patch.object(
+            racket_sports_01_shot_probability_utils, "_CONFIG", config
+        ),
+        umock.patch.object(
+            racket_sports_05_variable_sensitivity_utils, "_CONFIG", config
+        ),
+    ):
+        yield
 
 
 def _get_tiny_config(
@@ -59,7 +85,9 @@ def _get_tiny_config(
     return config
 
 
-def _get_tiny_settings(sport_name: str, **update: Any) -> Dict[str, Any]:
+def _get_tiny_map_config(
+    sport_name: str, **update: Any
+) -> racket_sports_05_variable_sensitivity_utils.MapConfig:
     """
     Get the default settings of a sport, on a tiny map.
 
@@ -67,14 +95,14 @@ def _get_tiny_settings(sport_name: str, **update: Any) -> Dict[str, Any]:
     :param update: settings to change
     :return: the settings
     """
-    settings: Dict[str, Any] = (
-        racket_sports_05_variable_sensitivity_utils.get_default_settings(
+    map_config = (
+        racket_sports_05_variable_sensitivity_utils.get_default_map_config(
             sport_name, n_samples=1100
         )
     )
-    settings.update(n_x=3, n_y=4)
-    settings.update(update)
-    return settings
+    map_config = dataclasses.replace(map_config, n_x=3, n_y=4)
+    map_config = dataclasses.replace(map_config, **update)
+    return map_config
 
 
 def _make_sweep_rows() -> pd.DataFrame:
@@ -170,6 +198,131 @@ class Test_get_experiment_config(hunitest.TestCase):
 
 
 # #############################################################################
+# TestMapConfig
+# #############################################################################
+
+
+class TestMapConfig(hunitest.TestCase):
+    """
+    Test `MapConfig`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that settings cannot change: a sweep needs a new one per map.
+        """
+        # Prepare inputs.
+        map_config = _get_tiny_map_config("Tennis")
+        # Run test and check outputs.
+        with self.assertRaises(dataclasses.FrozenInstanceError):
+            map_config.v_p = 6.0
+
+    def test2(self) -> None:
+        """
+        Test that an unknown sport and an unknown side are rejected.
+        """
+        # Run test and check outputs.
+        for update in ({"sport": "Squash"}, {"side": "left"}):
+            with self.subTest(update=update), self.assertRaises(AssertionError):
+                _get_tiny_map_config("Tennis", **update)
+
+
+# #############################################################################
+# Test_get_default_map_config
+# #############################################################################
+
+
+class Test_get_default_map_config(hunitest.TestCase):
+    """
+    Test `get_default_map_config()`.
+    """
+
+    def helper(self, sport_name: str, expected: str, *, model: str = "") -> None:
+        """
+        Test helper for `get_default_map_config()`.
+
+        :param sport_name: name of the sport
+        :param expected: expected settings string
+        :param model: name of the model, or empty for the one that runs
+        """
+        # Run test.
+        map_config = (
+            racket_sports_05_variable_sensitivity_utils.get_default_map_config(
+                sport_name, model=model
+            )
+        )
+        actual = racket_sports_05_variable_sensitivity_utils.settings_to_string(
+            map_config
+        )
+        # Check outputs.
+        self.assert_equal(actual, expected)
+
+    def test1(self) -> None:
+        """
+        Test that the tennis defaults of the model before #1251 give the settings
+        string of the Gdoc.
+        """
+        # Prepare outputs.
+        expected = (
+            "sport=Tennis side=deuce x1=-2.1 y1=3.2 std_x2=0.5 std_y2=1.0"
+            " ball_speed=25.0 t_r=0.2 v_p=1.5 seed=1 n_x=10 n_y=15"
+            " n_samples=5000"
+        )
+        # Run test and check outputs.
+        self.helper("Tennis", expected, model="serve_landing")
+
+    def test2(self) -> None:
+        """
+        Test that the pickleball defaults of the model before #1251 give the
+        settings string of the Gdoc.
+        """
+        # Prepare outputs.
+        expected = (
+            "sport=Pickleball side=deuce x1=-1.5 y1=4.4 std_x2=0.5 std_y2=1.0"
+            " ball_speed=12.0 t_r=0.2 v_p=1.5 seed=1 n_x=9 n_y=10"
+            " n_samples=5000"
+        )
+        # Run test and check outputs.
+        self.helper("Pickleball", expected, model="serve_landing")
+
+    def test3(self) -> None:
+        """
+        Test that an unknown sport is rejected.
+        """
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError):
+            racket_sports_05_variable_sensitivity_utils.get_default_map_config(
+                "Squash"
+            )
+
+    def test4(self) -> None:
+        """
+        Test the tennis defaults of the pong model.
+        """
+        # Prepare outputs.
+        expected = (
+            "sport=Tennis side=deuce x1=-2.1 y1=3.2 std_x2=0.5 std_y2=1.0"
+            " ball_speed=25.0 t_r=0.2 v_p=3.0 seed=1 n_x=10 n_y=15"
+            " n_samples=5000 contact_y=12.9 t_b=0.0 c=0.6"
+        )
+        # Run test and check outputs.
+        self.helper("Tennis", expected, model="pong")
+
+    def test5(self) -> None:
+        """
+        Test the pickleball defaults of the pong model.
+        """
+        # Prepare outputs.
+        expected = (
+            "sport=Pickleball side=deuce x1=-1.5 y1=4.4 std_x2=0.5 std_y2=1.0"
+            " ball_speed=12.0 t_r=0.2 v_p=3.0 seed=1 n_x=9 n_y=10"
+            " n_samples=5000 contact_y=7.6 t_b=0.0 c=0.6"
+        )
+        # Run test and check outputs.
+        self.helper("Pickleball", expected, model="pong")
+
+
+# #############################################################################
 # Test_get_default_settings
 # #############################################################################
 
@@ -179,60 +332,97 @@ class Test_get_default_settings(hunitest.TestCase):
     Test `get_default_settings()`.
     """
 
-    def helper(self, sport_name: str, expected: str) -> None:
+    def test1(self) -> None:
         """
-        Test helper for `get_default_settings()`.
-
-        :param sport_name: name of the sport
-        :param expected: expected settings string
+        Test that the dictionary has the default settings, and that a change of
+        it does not change the next one.
         """
+        # Prepare inputs.
+        module = racket_sports_05_variable_sensitivity_utils
         # Run test.
-        settings = (
-            racket_sports_05_variable_sensitivity_utils.get_default_settings(
-                sport_name
+        actual = module.get_default_settings("Tennis", n_samples=1100)
+        actual_copy = module.get_default_settings("Tennis", n_samples=1100)
+        actual_copy.update(v_p=6.0)
+        # Check outputs.
+        expected = module.get_default_map_config("Tennis", n_samples=1100)
+        self.assertEqual(module.MapConfig(**actual), expected)
+        self.assertEqual(
+            module.get_default_settings("Tennis", n_samples=1100), actual
+        )
+
+
+# #############################################################################
+# Test_compute_winner_heatmap_defaults
+# #############################################################################
+
+
+class Test_compute_winner_heatmap_defaults(hunitest.TestCase):
+    """
+    Test the maps of `compute_run()` at the settings of
+    `get_default_map_config()`, for both models.
+
+    The expected maps are the output of older code, written with
+    `DataFrame.to_csv(index=False)`. That format keeps every digit of a float, so
+    equal text means equal numbers.
+    - `serve_landing`: the code before the parameters moved to one config file
+      (#1250)
+    - `pong`: `compute_bounce_map()` of notebook 09 with `t_b = 0`, before the
+      contact point was in the notebook 01 utils (#1251)
+    """
+
+    def helper(self, sport_name: str, model: str) -> None:
+        """
+        Test helper that compares the default map of a sport with the saved one.
+
+        :param sport_name: sport of the map
+        :param model: name of the model
+        """
+        # Prepare inputs.
+        map_config = (
+            racket_sports_05_variable_sensitivity_utils.get_default_map_config(
+                sport_name, model=model
             )
         )
-        actual = racket_sports_05_variable_sensitivity_utils.settings_to_string(
-            settings
+        # Prepare outputs.
+        file_name = os.path.join(self.get_input_dir(), "heatmap.csv")
+        expected = hio.from_file(file_name)
+        # Run test.
+        _, heatmap = racket_sports_05_variable_sensitivity_utils.compute_run(
+            map_config
         )
+        actual = heatmap.to_csv(index=False)
         # Check outputs.
         self.assert_equal(actual, expected)
 
     def test1(self) -> None:
         """
-        Test that the tennis defaults give the settings string of the Gdoc.
+        Test that the tennis map of the model before #1251 is exactly the saved
+        one.
         """
-        # Prepare outputs.
-        expected = (
-            "sport=Tennis side=deuce x1=-2.1 y1=3.2 std_x2=0.5 std_y2=1.0"
-            " ball_speed=25.0 t_r=0.2 v_p=1.5 seed=1 n_x=10 n_y=15"
-            " n_samples=5000"
-        )
         # Run test and check outputs.
-        self.helper("Tennis", expected)
+        self.helper("Tennis", "serve_landing")
 
     def test2(self) -> None:
         """
-        Test that the pickleball defaults give the settings string of the Gdoc.
+        Test that the pickleball map of the model before #1251 is exactly the
+        saved one.
         """
-        # Prepare outputs.
-        expected = (
-            "sport=Pickleball side=deuce x1=-1.5 y1=4.4 std_x2=0.5 std_y2=1.0"
-            " ball_speed=12.0 t_r=0.2 v_p=1.5 seed=1 n_x=9 n_y=10"
-            " n_samples=5000"
-        )
         # Run test and check outputs.
-        self.helper("Pickleball", expected)
+        self.helper("Pickleball", "serve_landing")
 
     def test3(self) -> None:
         """
-        Test that an unknown sport is rejected.
+        Test that the tennis map of the pong model is exactly the saved one.
         """
         # Run test and check outputs.
-        with self.assertRaises(AssertionError):
-            racket_sports_05_variable_sensitivity_utils.get_default_settings(
-                "Squash"
-            )
+        self.helper("Tennis", "pong")
+
+    def test4(self) -> None:
+        """
+        Test that the pickleball map of the pong model is exactly the saved one.
+        """
+        # Run test and check outputs.
+        self.helper("Pickleball", "pong")
 
 
 # #############################################################################
@@ -250,32 +440,19 @@ class Test_settings_to_string(hunitest.TestCase):
         Test that the settings of a run are listed in the widget's order.
         """
         # Prepare inputs.
-        settings = _get_tiny_settings("Pickleball", v_p=6.0)
+        map_config = _get_tiny_map_config("Pickleball", v_p=6.0)
         # Prepare outputs.
         expected = (
             "sport=Pickleball side=deuce x1=-1.5 y1=4.4 std_x2=0.5 std_y2=1.0"
             " ball_speed=12.0 t_r=0.2 v_p=6.0 seed=1 n_x=3 n_y=4"
-            " n_samples=1100"
+            " n_samples=1100 contact_y=7.6 t_b=0.0 c=0.6"
         )
         # Run test.
         actual = racket_sports_05_variable_sensitivity_utils.settings_to_string(
-            settings
+            map_config
         )
         # Check outputs.
         self.assert_equal(actual, expected)
-
-    def test2(self) -> None:
-        """
-        Test that missing settings are rejected.
-        """
-        # Prepare inputs.
-        settings = _get_tiny_settings("Pickleball")
-        del settings["seed"]
-        # Run test and check outputs.
-        with self.assertRaises(AssertionError):
-            racket_sports_05_variable_sensitivity_utils.settings_to_string(
-                settings
-            )
 
 
 # #############################################################################
@@ -293,9 +470,9 @@ class Test_parse_settings_string(hunitest.TestCase):
         Test that a settings string parses back to the same settings.
         """
         # Prepare inputs.
-        settings = _get_tiny_settings("Tennis", x1=-0.3, ball_speed=73.14)
+        map_config = _get_tiny_map_config("Tennis", x1=-0.3, ball_speed=73.14)
         text = racket_sports_05_variable_sensitivity_utils.settings_to_string(
-            settings
+            map_config
         )
         # Run test.
         actual = (
@@ -304,7 +481,81 @@ class Test_parse_settings_string(hunitest.TestCase):
             )
         )
         # Check outputs.
-        self.assertEqual(actual, settings)
+        self.assertEqual(actual, map_config)
+
+    def test2(self) -> None:
+        """
+        Test that a missing and an unknown setting are rejected.
+        """
+        # Prepare inputs.
+        text = racket_sports_05_variable_sensitivity_utils.settings_to_string(
+            _get_tiny_map_config("Tennis")
+        )
+        # Run test and check outputs.
+        for bad_text in (text.replace(" seed=1", ""), text + " v_x=1.0"):
+            with self.subTest(text=bad_text), self.assertRaises(AssertionError):
+                racket_sports_05_variable_sensitivity_utils.parse_settings_string(
+                    bad_text
+                )
+
+    def test3(self) -> None:
+        """
+        Test the round trip of where player 2 hits and of the second bounce, also
+        with the bounce and no contact point.
+        """
+        # Prepare inputs.
+        module = racket_sports_05_variable_sensitivity_utils
+        updates = [
+            {"contact_y": None, "t_b": 0.0, "c": 0.6},
+            {"contact_y": 12.9, "t_b": 0.0, "c": 0.6},
+            {"contact_y": 12.9, "t_b": 0.7930315772835324, "c": 0.6},
+            {"contact_y": None, "t_b": 0.7930315772835324, "c": 0.6},
+        ]
+        # Prepare outputs.
+        expected_names = [13, 16, 16, 16]
+        # Run test and check outputs.
+        for update, n_names in zip(updates, expected_names):
+            with self.subTest(update=update):
+                map_config = _get_tiny_map_config("Tennis", **update)
+                text = module.settings_to_string(map_config)
+                self.assertEqual(len(text.split()), n_names)
+                self.assertEqual(module.parse_settings_string(text), map_config)
+
+    def test4(self) -> None:
+        """
+        Test that a string of the Gdoc, from before #1251, is still the map where
+        player 2 hits from the serve landing and the point ends at the bounce.
+        """
+        # Prepare inputs.
+        text = (
+            "sport=Tennis side=deuce x1=-2.1 y1=3.2 std_x2=0.5 std_y2=1.0"
+            " ball_speed=25.0 t_r=0.2 v_p=1.5 seed=1 n_x=10 n_y=15"
+            " n_samples=5000"
+        )
+        # Run test.
+        module = racket_sports_05_variable_sensitivity_utils
+        actual = module.parse_settings_string(text)
+        # Check outputs.
+        self.assertIsNone(actual.contact_y)
+        self.assertEqual((actual.t_b, actual.c, actual.v_p), (0.0, 0.6, 1.5))
+        self.assertEqual(module.settings_to_string(actual), text)
+
+    def test5(self) -> None:
+        """
+        Test that a string with only some of the 3 names is rejected: it is
+        neither an old string nor a complete one.
+        """
+        # Prepare inputs.
+        module = racket_sports_05_variable_sensitivity_utils
+        map_config = _get_tiny_map_config("Tennis", contact_y=12.9)
+        text = module.settings_to_string(map_config)
+        # Run test and check outputs.
+        for name in (" contact_y=12.9", " t_b=0.0", " c=0.6"):
+            with self.subTest(name=name):
+                self.assertIn(name, text)
+                with self.assertRaises(AssertionError) as cm:
+                    module.parse_settings_string(text.replace(name, ""))
+                self.assertIn("Unexpected settings", str(cm.exception))
 
 
 # #############################################################################
@@ -323,10 +574,14 @@ class Test_compute_run(hunitest.TestCase):
         target is not the highest cell.
         """
         # Prepare inputs.
-        settings = _get_tiny_settings("Tennis", v_p=6.0, ball_speed=5.0)
+        # From behind the baseline no return wins at these speeds, so player 2
+        # hits from the serve landing.
+        map_config = _get_tiny_map_config(
+            "Tennis", v_p=6.0, ball_speed=5.0, contact_y=None
+        )
         # Run test.
         summary, heatmap = (
-            racket_sports_05_variable_sensitivity_utils.compute_run(settings)
+            racket_sports_05_variable_sensitivity_utils.compute_run(map_config)
         )
         # Check outputs.
         self.assertEqual(summary["n_cells"], 12)
@@ -342,10 +597,10 @@ class Test_compute_run(hunitest.TestCase):
         samples.
         """
         # Prepare inputs.
-        settings = _get_tiny_settings("Tennis", v_p=0.0)
+        map_config = _get_tiny_map_config("Tennis", v_p=0.0)
         # Run test.
         _, heatmap = racket_sports_05_variable_sensitivity_utils.compute_run(
-            settings
+            map_config
         )
         # Check outputs.
         np.testing.assert_array_equal(heatmap["p_winner"], heatmap["p_in"])
@@ -355,10 +610,55 @@ class Test_compute_run(hunitest.TestCase):
         Test that a fault is rejected: this serve lands past the service line.
         """
         # Prepare inputs.
-        settings = _get_tiny_settings("Tennis", y1=8.0)
+        map_config = _get_tiny_map_config("Tennis", y1=8.0)
         # Run test and check outputs.
         with self.assertRaises(AssertionError):
-            racket_sports_05_variable_sensitivity_utils.compute_run(settings)
+            racket_sports_05_variable_sensitivity_utils.compute_run(map_config)
+
+    def test4(self) -> None:
+        """
+        Test that a run hits from its contact point, on its own side, and uses
+        its time after the bounce.
+        """
+        # Prepare inputs.
+        module = racket_sports_05_variable_sensitivity_utils
+        court = racket_params.TENNIS.court
+        for side, x1 in (("deuce", -2.1), ("ad", 2.1)):
+            map_config = _get_tiny_map_config(
+                "Tennis",
+                side=side,
+                x1=x1,
+                v_p=3.0,
+                contact_y=12.9,
+                t_b=0.2,
+                c=0.5,
+            )
+            # Prepare outputs.
+            contact_xy = (
+                racket_sports_01_shot_probability_utils.compute_contact_point(
+                    (x1, 3.2), side, 12.9, court
+                )
+            )
+            expected = (
+                racket_sports_01_shot_probability_utils.compute_winner_heatmap(
+                    contact_xy,
+                    (0.5, 1.0),
+                    25.0,
+                    0.2,
+                    3.0,
+                    court,
+                    3,
+                    4,
+                    1100,
+                    1,
+                    t_b_s=0.2,
+                    bounce_speed_ratio=0.5,
+                )
+            )
+            # Run test.
+            _, actual = module.compute_run(map_config)
+            # Check outputs.
+            pd.testing.assert_frame_equal(actual, expected, check_exact=True)
 
 
 # #############################################################################
@@ -425,10 +725,10 @@ class Test_run_sweep(hunitest.TestCase):
         since they reach a superset of the same samples.
         """
         # Prepare inputs.
-        settings = _get_tiny_settings("Pickleball", ball_speed=5.0)
+        map_config = _get_tiny_map_config("Pickleball", ball_speed=5.0)
         # Run test.
         actual = racket_sports_05_variable_sensitivity_utils.run_sweep(
-            settings, "v_p", [0.0, 3.0, 6.0], "defaults"
+            map_config, "v_p", [0.0, 3.0, 6.0], "defaults"
         )
         # Check outputs.
         self.assertEqual(
@@ -449,10 +749,10 @@ class Test_run_sweep(hunitest.TestCase):
         settings do not move.
         """
         # Prepare inputs.
-        settings = _get_tiny_settings("Tennis")
+        map_config = _get_tiny_map_config("Tennis")
         # Run test.
         actual = racket_sports_05_variable_sensitivity_utils.run_sweep(
-            settings, "std_x2", [0.2, 2.0], "fast_p1"
+            map_config, "std_x2", [0.2, 2.0], "fast_p1"
         )
         # Check outputs.
         self.assertEqual(actual["std_x2"].tolist(), [0.2, 2.0])
@@ -466,11 +766,11 @@ class Test_run_sweep(hunitest.TestCase):
         Test that an unknown setting is rejected.
         """
         # Prepare inputs.
-        settings = _get_tiny_settings("Tennis")
+        map_config = _get_tiny_map_config("Tennis")
         # Run test and check outputs.
         with self.assertRaises(AssertionError):
             racket_sports_05_variable_sensitivity_utils.run_sweep(
-                settings, "v_x", [1.0], "defaults"
+                map_config, "v_x", [1.0], "defaults"
             )
 
 
@@ -501,6 +801,320 @@ class Test_run_all_sweeps(hunitest.TestCase):
         is_fast = actual["experiment"] == "sweep_fast_p1"
         self.assertEqual(set(actual.loc[is_fast, "v_p"]), {6.0})
         self.assertEqual(actual["n_samples"].unique().tolist(), [1100])
+
+
+# #############################################################################
+# Test_find_middle_cells
+# #############################################################################
+
+
+class Test_find_middle_cells(hunitest.TestCase):
+    """
+    Test `find_middle_cells()`.
+    """
+
+    def helper(self, sport_name: str, n_x: int, n_y: int, expected: str) -> None:
+        """
+        Check the cells of the middle on a grid.
+
+        :param sport_name: "Tennis" or "Pickleball"
+        :param n_x: grid columns, across the court
+        :param n_y: grid rows, along the court
+        :param expected: the centers of the cells
+        """
+        # Prepare inputs.
+        sport = {
+            "Tennis": racket_params.TENNIS,
+            "Pickleball": racket_params.PICKLEBALL,
+        }[sport_name]
+        region = racket_sports_01_shot_probability_utils.get_striker_half_region(
+            sport.court
+        )
+        targets = racket_scoring.make_target_grid(region, n_x, n_y)
+        # Run test.
+        actual = racket_sports_05_variable_sensitivity_utils.find_middle_cells(
+            targets, sport.court
+        )
+        # Check outputs: adding 0.0 turns -0.0 into 0.0.
+        cells = [
+            (round(x, 2) + 0.0, round(y, 2))
+            for x, y in targets.loc[actual, ["x_m", "y_m"]].to_numpy().tolist()
+        ]
+        self.assert_equal(str(cells), expected)
+
+    def test1(self) -> None:
+        """
+        Test tennis: 2 cells side by side.
+        """
+        self.helper("Tennis", 10, 15, "[(-0.41, -5.94), (0.41, -5.94)]")
+
+    def test2(self) -> None:
+        """
+        Test pickleball: 2 cells, one behind the other.
+        """
+        self.helper("Pickleball", 9, 10, "[(0.0, -3.69), (0.0, -3.02)]")
+
+    def test3(self) -> None:
+        """
+        Test an odd grid: the center is inside 1 cell.
+        """
+        self.helper("Pickleball", 3, 5, "[(0.0, -3.35)]")
+
+    def test4(self) -> None:
+        """
+        Test an even grid: the center is the corner of 4 cells.
+        """
+        self.helper(
+            "Pickleball",
+            2,
+            2,
+            "[(-1.52, -5.03), (1.52, -5.03), (-1.52, -1.68), (1.52, -1.68)]",
+        )
+
+
+# #############################################################################
+# Test_compare_with_middle
+# #############################################################################
+
+
+class Test_compare_with_middle(hunitest.TestCase):
+    """
+    Test `_compare_with_middle()` on a map written by hand.
+    """
+
+    def helper(
+        self, min_depth_m: float, *, p_winner: Tuple[float, ...] = ()
+    ) -> Dict[str, Any]:
+        """
+        Compare on the pickleball half, 3 columns by 4 rows.
+
+        The rows are at 5.87, 4.19, 2.51, and 0.84 m from the net, and the center
+        of the half touches the 2 middle rows of the middle column.
+
+        :param min_depth_m: smallest distance from the net
+        :param p_winner: `P(winner)` of the 12 cells, from the baseline to the
+            net and from left to right; empty for a map with a clear best cell
+        :return: the output of `_compare_with_middle()`
+        """
+        court = racket_params.PICKLEBALL.court
+        region = racket_sports_01_shot_probability_utils.get_striker_half_region(
+            court
+        )
+        heatmap = racket_scoring.make_target_grid(region, 3, 4)
+        heatmap["p_winner"] = p_winner or (
+            *(0.10, 0.05, 0.10),
+            *(0.40, 0.20, 0.30),
+            *(0.70, 0.60, 0.65),
+            *(0.80, 0.90, 0.50),
+        )
+        heatmap["p_winner_se"] = 0.01
+        module = racket_sports_05_variable_sensitivity_utils
+        actual = module._compare_with_middle(heatmap, court, min_depth_m)
+        return actual
+
+    def test1(self) -> None:
+        """
+        Test the whole half: the best target is on the center line.
+        """
+        # Run test.
+        actual = self.helper(0.0)
+        # Check outputs.
+        self.assertEqual(actual["best_p_winner"], 0.90)
+        self.assertAlmostEqual(actual["off_center_m"], 0.0)
+        self.assertAlmostEqual(actual["depth_m"], 0.838, places=3)
+        # The middle is the best of 0.20 and 0.60.
+        self.assertAlmostEqual(actual["loss_points"], 30.0)
+        self.assertAlmostEqual(actual["gain_points"], 0.0)
+        self.assertFalse(actual["is_middle_best"])
+        self.assertEqual(actual["n_region_cells"], 1)
+
+    def test2(self) -> None:
+        """
+        Test that the targets near the net do not count.
+        """
+        # Run test.
+        actual = self.helper(2.0)
+        # Check outputs.
+        self.assertEqual(actual["best_p_winner"], 0.70)
+        self.assertAlmostEqual(actual["off_center_m"], 2.033, places=3)
+        self.assertAlmostEqual(actual["loss_points"], 10.0)
+        self.assertAlmostEqual(actual["gain_points"], 10.0)
+
+    def test3(self) -> None:
+        """
+        Test that the middle has no loss when it is too close to the net.
+        """
+        # Run test.
+        actual = self.helper(5.0)
+        # Check outputs.
+        self.assertTrue(np.isnan(actual["loss_points"]))
+        self.assertAlmostEqual(actual["gain_points"], 5.0)
+        self.assertFalse(actual["is_middle_best"])
+
+    def test4(self) -> None:
+        """
+        Test a middle within 2 standard errors of the best target.
+        """
+        # Prepare inputs.
+        p_winner = (0.1,) * 6 + (0.90, 0.88, 0.5) + (0.1,) * 3
+        # Run test.
+        actual = self.helper(0.0, p_winner=p_winner)
+        # Check outputs.
+        self.assertTrue(actual["is_middle_best"])
+        self.assertAlmostEqual(actual["loss_points"], 2.0)
+        self.assertEqual(actual["n_region_cells"], 2)
+
+    def test5(self) -> None:
+        """
+        Test that a depth with no target is rejected.
+        """
+        # Run test and check outputs.
+        with self.assertRaises(AssertionError) as cm:
+            self.helper(6.5)
+        self.assertIn("No target is 6.5 m from the net", str(cm.exception))
+
+
+# #############################################################################
+# Test_run_middle_loss
+# #############################################################################
+
+
+class Test_run_middle_loss(hunitest.TestCase):
+    """
+    Test `run_middle_loss()`.
+    """
+
+    def helper(self) -> pd.DataFrame:
+        """
+        Run 2 speeds, 2 numbers of samples, and 2 seeds on a tiny grid.
+
+        :return: the rows of `run_middle_loss()`
+        """
+        racket = racket_config.get_racket_config()
+        middle_loss = racket_config.MiddleLossConfig(
+            v_p_mps=(1.5, 3.0),
+            min_depth_m=(0.0, 3.0),
+            n_samples=(1100, 1200),
+            seeds=(1, 2),
+        )
+        racket = dataclasses.replace(
+            racket,
+            notebook_05=dataclasses.replace(
+                racket.notebook_05, middle_loss=middle_loss
+            ),
+        )
+        module = racket_sports_05_variable_sensitivity_utils
+        with umock.patch.object(module, "_CONFIG", racket):
+            losses = module.run_middle_loss(_get_tiny_config())
+        return losses
+
+    def test1(self) -> None:
+        """
+        Test the runs: no map twice, 9 serves, and one row per depth.
+        """
+        # Run test.
+        actual = self.helper()
+        # Check outputs: 2 speeds, then the 3 other samples and seeds at 3 m/s.
+        self.assertEqual(len(actual), (2 + 3) * 9 * 2)
+        keys = ["v_p", "n_samples", "seed"]
+        settings = actual[keys].drop_duplicates().to_numpy().tolist()
+        expected = [
+            [1.5, 1200, 1],
+            [3.0, 1200, 1],
+            [3.0, 1100, 1],
+            [3.0, 1100, 2],
+            [3.0, 1200, 2],
+        ]
+        self.assertEqual(settings, expected)
+        self.assertEqual(actual["serve_name"].nunique(), 9)
+
+    def test2(self) -> None:
+        """
+        Test one row against the map of its settings.
+        """
+        # Prepare inputs.
+        module = racket_sports_05_variable_sensitivity_utils
+        x1, y1 = (
+            racket_config.get_racket_config()
+            .get_sport("Pickleball")
+            .serve.get_xy("T-deep", "deuce")
+        )
+        map_config = _get_tiny_map_config(
+            "Pickleball", x1=x1, y1=y1, v_p=1.5, n_samples=1200
+        )
+        _, heatmap = module.compute_run(map_config)
+        # Run test.
+        losses = self.helper()
+        # Check outputs.
+        is_row = (
+            (losses["v_p"] == 1.5)
+            & (losses["serve_name"] == "T-deep")
+            & (losses["min_depth_m"] == 0.0)
+        )
+        actual = losses[is_row].iloc[0]
+        self.assertEqual(actual["best_p_winner"], heatmap["p_winner"].max())
+        is_middle = module.find_middle_cells(
+            heatmap, racket_params.PICKLEBALL.court
+        )
+        expected = 100 * (
+            heatmap["p_winner"].max() - heatmap["p_winner"][is_middle].max()
+        )
+        self.assertEqual(actual["loss_points"], expected)
+
+
+# #############################################################################
+# Test_summarize_middle_loss
+# #############################################################################
+
+
+class Test_summarize_middle_loss(hunitest.TestCase):
+    """
+    Test `summarize_middle_loss()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test the summary of 2 serves.
+        """
+        # Prepare inputs.
+        keys = {
+            "sport": "Tennis",
+            "v_p": 3.0,
+            "n_samples": 5000,
+            "seed": 1,
+            "min_depth_m": 0.0,
+        }
+        row1 = {
+            "best_p_winner": 0.9,
+            "off_center_m": 1.0,
+            "depth_m": 3.0,
+            "loss_points": 1.0,
+            "gain_points": 0.5,
+            "is_middle_best": True,
+            "n_region_cells": 20,
+        }
+        row2 = {**row1, "loss_points": 4.0, "is_middle_best": False}
+        losses = pd.DataFrame([{**keys, **row1}, {**keys, **row2}])
+        # Run test.
+        module = racket_sports_05_variable_sensitivity_utils
+        actual = module.summarize_middle_loss(losses)
+        # Check outputs.
+        self.assertEqual(len(actual), 1)
+        row = actual.iloc[0]
+        self.assertEqual(row["n_serves"], 2)
+        self.assertEqual(row["n_middle_best"], 1)
+        self.assertEqual(row["loss_points_low"], 1.0)
+        self.assertEqual(row["loss_points_high"], 4.0)
+        self.assertEqual(row["n_region_cells_high"], 20)
+
+    def test2(self) -> None:
+        """
+        Test that no run is rejected.
+        """
+        # Run test and check outputs.
+        module = racket_sports_05_variable_sensitivity_utils
+        with self.assertRaises(AssertionError):
+            module.summarize_middle_loss(pd.DataFrame())
 
 
 # #############################################################################
@@ -592,7 +1206,7 @@ class Test_run_corners(hunitest.TestCase):
         self.assertEqual(
             sorted(actual["ball_speed"].unique()), [5.0, 12.0, 24.59]
         )
-        self.assertEqual(sorted(actual["v_p"].unique()), [0.0, 1.5, 6.0])
+        self.assertEqual(sorted(actual["v_p"].unique()), [0.0, 3.0, 6.0])
         self.assertIn(
             "corner_pickleball_deuce_T-deep_ballmin_vpmax",
             actual["run_id"].tolist(),
@@ -672,6 +1286,31 @@ class Test_find_best_serves(hunitest.TestCase):
         with self.assertRaises(AssertionError):
             racket_sports_05_variable_sensitivity_utils.find_best_serves(corners)
 
+    def test4(self) -> None:
+        """
+        Test that 2 serves with a highest `P(winner)` of 0 are a tie at 0.
+        """
+        # Prepare inputs.
+        p = {"T-deep": 0.0, "wide-deep": 0.0, "T-short": 0.9}
+        # Run test.
+        actual = self.helper(p, 0.0)
+        # Check outputs.
+        row = actual.iloc[0]
+        self.assertEqual(row["best_serve"], "tie at 0")
+        self.assertEqual(row["max_p_winner"], 0.0)
+        self.assertEqual(row["n_tied"], 2)
+
+    def test5(self) -> None:
+        """
+        Test that one serve with a highest `P(winner)` of 0 is the best one.
+        """
+        # Prepare inputs.
+        p = {"T-deep": 0.3, "wide-deep": 0.0, "T-short": 0.9}
+        # Run test.
+        actual = self.helper(p, 0.0)
+        # Check outputs.
+        self.assertEqual(actual.iloc[0]["best_serve"], "wide-deep")
+
 
 # #############################################################################
 # Test_run_serve_map
@@ -704,17 +1343,33 @@ class Test_run_serve_map(hunitest.TestCase):
     def test2(self) -> None:
         """
         Test that the deep serve leaves player 2 less than the short one, in
-        the corner where the serve matters.
+        the corner where the serve matters, if they hit from the serve landing.
         """
         # Prepare inputs.
         config = _get_tiny_config()
         # Run test.
-        actual = racket_sports_05_variable_sensitivity_utils.run_serve_map(
-            config
-        )
+        with _use_model("serve_landing"):
+            actual = racket_sports_05_variable_sensitivity_utils.run_serve_map(
+                config
+            )
         # Check outputs.
         by_depth = actual.groupby("y1")["max_p_winner"].mean()
         self.assertLess(by_depth[6.4], by_depth[2.4])
+
+    def test3(self) -> None:
+        """
+        Test that in the pong model no return wins in that corner, whatever the
+        serve: player 1 has the time to reach every ball.
+        """
+        # Prepare inputs.
+        config = _get_tiny_config()
+        # Run test.
+        with _use_model("pong"):
+            actual = racket_sports_05_variable_sensitivity_utils.run_serve_map(
+                config
+            )
+        # Check outputs.
+        self.assertEqual(actual["max_p_winner"].unique().tolist(), [0.0])
 
 
 # #############################################################################
@@ -729,19 +1384,19 @@ class Test_check_ratio_invariance(hunitest.TestCase):
 
     def helper(self, sport_name: str, k: float, **update: Any) -> Dict[str, Any]:
         """
-        Run the check where player 1 reaches many landing points.
+        Run the check where player 1 reaches many landing points, but not all.
 
         :param sport_name: name of the sport
         :param k: the factor of both speeds
-        :param update: settings to change
+        :param update: settings to change; by default player 2 hits from the
+            serve landing, with a fast player 1 and a slow ball
         :return: the output of `check_ratio_invariance()`
         """
-        settings = _get_tiny_settings(
-            sport_name, v_p=6.0, ball_speed=5.0, **update
-        )
+        settings = {"v_p": 6.0, "ball_speed": 5.0, "contact_y": None, **update}
+        map_config = _get_tiny_map_config(sport_name, **settings)
         actual: Dict[str, Any] = (
             racket_sports_05_variable_sensitivity_utils.check_ratio_invariance(
-                settings, k
+                map_config, k
             )
         )
         return actual
@@ -781,15 +1436,58 @@ class Test_check_ratio_invariance(hunitest.TestCase):
 
     def test4(self) -> None:
         """
+        Test the invariance from the contact point of the pong model, at its
+        speeds: exact at `t_r = 0`, and lost at `t_r > 0`.
+        """
+        for sport_name, contact_y, ball_speed in (
+            ("Tennis", 12.9, 25.0),
+            ("Pickleball", 7.6, 12.0),
+        ):
+            with self.subTest(sport=sport_name):
+                settings = {
+                    "v_p": 3.0,
+                    "ball_speed": ball_speed,
+                    "contact_y": contact_y,
+                }
+                # Run test.
+                exact = self.helper(sport_name, 3.7, t_r=0.0, **settings)
+                lost = self.helper(sport_name, 3.7, t_r=0.2, **settings)
+                # Check outputs.
+                self.assertEqual(exact["max_diff"], 0.0)
+                self.assertGreater(exact["mean_p_reached"], 0.05)
+                self.assertLess(exact["mean_p_reached"], 0.95)
+                self.assertGreater(lost["max_diff"], 0.1)
+
+    def test5(self) -> None:
+        """
+        Test the planted failure with the second bounce: the time after the
+        bounce does not scale with the speeds, so the map changes even at
+        `t_r = 0`.
+        """
+        # Run test.
+        actual = self.helper(
+            "Tennis",
+            2.0,
+            t_r=0.0,
+            v_p=3.0,
+            ball_speed=25.0,
+            contact_y=12.9,
+            t_b=0.2,
+        )
+        # Check outputs.
+        self.assertGreater(actual["max_diff"], 0.1)
+
+    def test6(self) -> None:
+        """
         Test that a factor that is not positive is rejected.
         """
         # Prepare inputs.
-        settings = _get_tiny_settings("Tennis", t_r=0.0)
+        map_config = _get_tiny_map_config("Tennis", t_r=0.0)
         # Run test and check outputs.
         for k in (0.0, -1.0, float("nan")):
             with self.subTest(k=k), self.assertRaises(AssertionError):
                 racket_sports_05_variable_sensitivity_utils.check_ratio_invariance(
-                    settings, k
+                    map_config, k
                 )
 
 
@@ -840,7 +1538,8 @@ class Test_run_random_ratio_checks(hunitest.TestCase):
     def test1(self) -> None:
         """
         Test that the first draw is the first row of the saved 500 runs of
-        #789, so a full run repeats them.
+        #789, so a full run repeats them; in the pong model the same draw also
+        has the contact point.
         """
         # Prepare inputs.
         config = _get_tiny_config(n_random=1)
@@ -850,14 +1549,19 @@ class Test_run_random_ratio_checks(hunitest.TestCase):
             " ball_speed=6.62 t_r=0.0 v_p=3.7 seed=9 n_x=4 n_y=5"
             " n_samples=2000"
         )
-        # Run test.
-        actual = (
-            racket_sports_05_variable_sensitivity_utils.run_random_ratio_checks(
-                config
-            )
-        )
-        # Check outputs.
-        self.assert_equal(actual.iloc[0]["settings"], expected)
+        expected_by_model = {
+            "serve_landing": expected,
+            "pong": f"{expected} contact_y=7.6 t_b=0.0 c=0.6",
+        }
+        for model, settings in expected_by_model.items():
+            with self.subTest(model=model):
+                # Run test.
+                with _use_model(model):
+                    actual = racket_sports_05_variable_sensitivity_utils.run_random_ratio_checks(
+                        config
+                    )
+                # Check outputs.
+                self.assert_equal(actual.iloc[0]["settings"], settings)
 
     def test2(self) -> None:
         """
@@ -1065,6 +1769,120 @@ class Test_summarize_sensitivity(hunitest.TestCase):
 
 
 # #############################################################################
+# Test_format_ties_at_0
+# #############################################################################
+
+
+class Test_format_ties_at_0(hunitest.TestCase):
+    """
+    Test `format_ties_at_0()`.
+    """
+
+    def test1(self) -> None:
+        """
+        Test that only an exact 0 is a tie, and not a small value.
+        """
+        # Prepare inputs.
+        table = pd.DataFrame(
+            {"best_low": [0.0, 0.0004, 0.87161], "other": [0.0, 1.23456, 2.0]}
+        )
+        # Run test.
+        actual = racket_sports_05_variable_sensitivity_utils.format_ties_at_0(
+            table, "best_low"
+        )
+        # Check outputs.
+        self.assertEqual(actual["best_low"].tolist(), ["tie at 0", 0.0, 0.872])
+        self.assertEqual(actual["other"].tolist(), [0.0, 1.235, 2.0])
+        # The input does not change.
+        self.assertEqual(table["best_low"].tolist(), [0.0, 0.0004, 0.87161])
+
+    def test2(self) -> None:
+        """
+        Test that a table with no 0 is only rounded.
+        """
+        # Prepare inputs.
+        table = pd.DataFrame({"best_low": [0.51234, 1.0]})
+        # Run test.
+        actual = racket_sports_05_variable_sensitivity_utils.format_ties_at_0(
+            table, "best_low"
+        )
+        # Check outputs.
+        pd.testing.assert_frame_equal(actual, table.round(3))
+
+
+# #############################################################################
+# Test_get_figure_data_dir
+# #############################################################################
+
+
+class Test_get_figure_data_dir(hunitest.TestCase):
+    """
+    Test `get_figure_data_dir()`.
+    """
+
+    def helper(self, model: str, out_dir: str) -> str:
+        """
+        Get the directory for a model.
+
+        :param model: name of the model that runs
+        :param out_dir: value of `RACKET_OUTPUT_DIR`; empty for none
+        :return: the directory
+        """
+        module = racket_sports_05_variable_sensitivity_utils
+        config = dataclasses.replace(
+            racket_config.get_racket_config(), model=model
+        )
+        env = {"RACKET_OUTPUT_DIR": out_dir}
+        with (
+            umock.patch.object(module, "_CONFIG", config),
+            umock.patch.dict(os.environ, env),
+        ):
+            actual: str = module.get_figure_data_dir()
+        return actual
+
+    def test1(self) -> None:
+        """
+        Test that the model of the paper writes in the directory of the paper,
+        whatever `RACKET_OUTPUT_DIR` is.
+        """
+        # Prepare outputs.
+        expected = racket_sports_05_variable_sensitivity_utils.PAPER_FIGURES_DIR
+        # Run test and check outputs.
+        for out_dir in ("", self.get_scratch_space()):
+            with self.subTest(out_dir=out_dir):
+                self.assertEqual(self.helper("serve_landing", out_dir), expected)
+
+    def test2(self) -> None:
+        """
+        Test that the pong model writes in `RACKET_OUTPUT_DIR`.
+        """
+        # Prepare inputs.
+        out_dir = self.get_scratch_space()
+        # Run test and check outputs.
+        self.assertEqual(self.helper("pong", out_dir), out_dir)
+
+    def test3(self) -> None:
+        """
+        Test that the pong model fails with no directory, with one that does not
+        exist, and with the one of the paper.
+        """
+        # Prepare inputs.
+        paper_dir = racket_sports_05_variable_sensitivity_utils.PAPER_FIGURES_DIR
+        inputs = [
+            ("", "set RACKET_OUTPUT_DIR to save its data"),
+            (os.path.join(self.get_scratch_space(), "missing"), "missing"),
+            (paper_dir, "Only the model of the paper"),
+            (os.path.realpath(paper_dir), "Only the model of the paper"),
+        ]
+        # Run test and check outputs.
+        for out_dir, expected in inputs:
+            with self.subTest(out_dir=out_dir):
+                with self.assertRaises(AssertionError) as cm:
+                    self.helper("pong", out_dir)
+                self.assertIn(expected, str(cm.exception))
+
+
+# #############################################################################
 # Test_save_paper_figure_data
 # #############################################################################
 
@@ -1137,11 +1955,11 @@ class Test_plot_sweeps(hunitest.TestCase):
         """
         # Prepare inputs.
         module = racket_sports_05_variable_sensitivity_utils
-        settings = _get_tiny_settings("Pickleball")
+        map_config = _get_tiny_map_config("Pickleball")
         sweeps = pd.concat(
             [
-                module.run_sweep(settings, "v_p", [0.0, 6.0], "defaults"),
-                module.run_sweep(settings, "t_r", [0.0, 1.0], "defaults"),
+                module.run_sweep(map_config, "v_p", [0.0, 6.0], "defaults"),
+                module.run_sweep(map_config, "t_r", [0.0, 1.0], "defaults"),
             ]
         )
         # Run test.
@@ -1180,13 +1998,13 @@ class Test_plot_montage(hunitest.TestCase):
         Test one map and one colorbar per panel, cropped to player 1's half.
         """
         # Prepare inputs.
-        settings_list = [
-            _get_tiny_settings("Pickleball", v_p=0.0),
-            _get_tiny_settings("Pickleball", v_p=6.0),
+        map_configs = [
+            _get_tiny_map_config("Pickleball", v_p=0.0),
+            _get_tiny_map_config("Pickleball", v_p=6.0),
         ]
         # Run test.
         fig = racket_sports_05_variable_sensitivity_utils.plot_montage(
-            settings_list, ["v_p = 0", "v_p = 6"], "v_p sweep"
+            map_configs, ["v_p = 0", "v_p = 6"], "v_p sweep"
         )
         # Check outputs.
         self.assertEqual(len(fig.axes), 2 + 2)
@@ -1199,12 +2017,37 @@ class Test_plot_montage(hunitest.TestCase):
         Test that a missing title is rejected.
         """
         # Prepare inputs.
-        settings_list = [_get_tiny_settings("Tennis")] * 2
+        map_configs = [_get_tiny_map_config("Tennis")] * 2
         # Run test and check outputs.
         with self.assertRaises(AssertionError):
             racket_sports_05_variable_sensitivity_utils.plot_montage(
-                settings_list, ["one"], "title"
+                map_configs, ["one"], "title"
             )
+
+    def test3(self) -> None:
+        """
+        Test that a map where every target is at 0 has no star and says so.
+        """
+        # Prepare inputs: at 6 m/s player 1 reaches every ball of 5 m/s.
+        map_configs = [
+            _get_tiny_map_config("Tennis", v_p=6.0, ball_speed=ball_speed)
+            for ball_speed in (5.0, 25.0)
+        ]
+        # Run test.
+        fig = racket_sports_05_variable_sensitivity_utils.plot_montage(
+            map_configs, ["slow", "default"], "ball speed sweep"
+        )
+        # Check outputs.
+        n_stars = [
+            sum(line.get_marker() == "*" for line in ax.get_lines())
+            for ax in fig.axes[:2]
+        ]
+        self.assertEqual(n_stars, [0, 1])
+        self.assertEqual(
+            fig.axes[0].get_title(), "slow\ntie at 0, no best target"
+        )
+        self.assertIn("default\nbest ", fig.axes[1].get_title())
+        plt.close("all")
 
 
 # #############################################################################
@@ -1277,6 +2120,20 @@ class Test_plot_serve_table(hunitest.TestCase):
         self.assert_equal(fig.axes[0].images[0].get_cmap().name, expected)
         plt.close("all")
 
+    def test4(self) -> None:
+        """
+        Test that a serve with a highest `P(winner)` of 0 says so, with no box.
+        """
+        # Run test.
+        fig = self.helper({"wide-deep": 0.0, "T-deep": 0.0}, 0.0)
+        # Check outputs.
+        self.assertEqual(len(fig.axes[0].patches), 0)
+        texts = [text.get_text() for text in fig.axes[0].texts]
+        self.assertEqual(
+            texts, ["tie at 0", "mean 0.500", "tie at 0", "mean 0.500"]
+        )
+        plt.close("all")
+
 
 # #############################################################################
 # Test_plot_serve_maps
@@ -1303,6 +2160,68 @@ class Test_plot_serve_maps(hunitest.TestCase):
         mesh = fig.axes[0].collections[0]
         self.assertEqual(mesh.get_clim(), (0.0, 1.0))
         self.assertIn("min", fig.axes[0].get_title())
+        plt.close("all")
+
+    def helper(self, values: Tuple[float, ...]) -> plt.Figure:
+        """
+        Plot the map of 4 serves in 2 groups, the first one all at 0.
+
+        :param values: the highest `P(winner)` of the 4 serves of the second
+            group; empty to plot only the first one
+        :return: the figure
+        """
+        groups = {"slow_ball": (0.0,) * 4}
+        if values:
+            groups["defaults"] = values
+        serve_map = pd.DataFrame(
+            [
+                {
+                    "sport": "Pickleball",
+                    "group": group,
+                    "ball_speed": 5.0,
+                    "v_p": 6.0,
+                    "x1": x1,
+                    "y1": y1,
+                    "max_p_winner": value,
+                }
+                for group, group_values in groups.items()
+                for (x1, y1), value in zip(
+                    ((-2.0, 3.0), (-1.0, 3.0), (-2.0, 4.0), (-1.0, 4.0)),
+                    group_values,
+                )
+            ]
+        )
+        module = racket_sports_05_variable_sensitivity_utils
+        fig = module.plot_serve_maps(serve_map)
+        return fig
+
+    def test2(self) -> None:
+        """
+        Test that a tie at 0 has no marker, and that the legend is the one of
+        the panel with a marker.
+        """
+        # Run test.
+        fig = self.helper((0.9, 0.8, 0.0, 0.7))
+        # Check outputs.
+        n_markers = [
+            sum(line.get_marker() == "v" for line in ax.get_lines())
+            for ax in fig.axes[:2]
+        ]
+        self.assertEqual(n_markers, [0, 1])
+        self.assertIn("tie at 0 for 4 of 4 serves", fig.axes[0].get_title())
+        self.assertIn("min 0.000 at (-2, 4)", fig.axes[1].get_title())
+        labels = [text.get_text() for text in fig.legends[0].get_texts()]
+        self.assertEqual(labels, ["best serve for player 1"])
+        plt.close("all")
+
+    def test3(self) -> None:
+        """
+        Test that there is no legend if every panel is a tie at 0.
+        """
+        # Run test.
+        fig = self.helper(())
+        # Check outputs.
+        self.assertEqual(len(fig.legends), 0)
         plt.close("all")
 
 

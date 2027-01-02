@@ -27,11 +27,15 @@ from tqdm.autonotebook import tqdm
 
 import research.Optimal_strategy_for_racket_sports.notebooks.racket_sports_01_shot_probability_utils as rosfrsnrs0spu
 from research.Optimal_strategy_for_racket_sports import (
+    racket_config,
     racket_params,
     racket_scoring,
 )
 
 _LOG = logging.getLogger(__name__)
+
+# The parameters of `racket_config.yaml`.
+_CONFIG = racket_config.get_racket_config()
 
 
 def init_loggers(notebook_log: logging.Logger) -> None:
@@ -52,11 +56,16 @@ def init_loggers(notebook_log: logging.Logger) -> None:
 # Grid step per sport in meters: the nearest whole number of cells gives the
 # Milestone 2 grids of `HEATMAP_GRID_SIZE`, 10 x 15 cells in tennis and 9 x 10
 # in pickleball.
-GRID_STEP_M = {"Tennis": 0.8, "Pickleball": 0.67}
+GRID_STEP_M = {sport.name: sport.rl_grid_step_m for sport in _CONFIG.sports}
 
 # Default spread of the return in meters, the slider default of Cells 1.1 and
 # 2.1 of notebook 01.
-_STD_DEFAULT_M = (0.5, 1.0)
+_STD_DEFAULT_M = (_CONFIG.map_defaults.std_x2_m, _CONFIG.map_defaults.std_y2_m)
+
+# Policy network of PPO, and where it trains. Every other setting of PPO is the
+# default of stable-baselines3 (see `racket_config.yaml`).
+PPO_POLICY = _CONFIG.notebook_06.policy
+PPO_DEVICE = _CONFIG.notebook_06.device
 
 
 # #############################################################################
@@ -97,26 +106,16 @@ def get_experiment_config(run_full: bool) -> ExperimentConfig:
     :return: the configuration
     """
     _LOG.debug(hprint.to_str("run_full"))
-    if run_full:
-        config = ExperimentConfig(
-            n_serves_per_side=3,
-            n_samples=1000,
-            env_seed=1000,
-            m2_n_samples=5000,
-            m2_seed=2,
-            total_timesteps=75_000,
-            seeds=(3, 4, 5),
-        )
-    else:
-        config = ExperimentConfig(
-            n_serves_per_side=1,
-            n_samples=1000,
-            env_seed=1000,
-            m2_n_samples=5000,
-            m2_seed=2,
-            total_timesteps=50_000,
-            seeds=(0,),
-        )
+    run = _CONFIG.notebook_06.full if run_full else _CONFIG.notebook_06.reduced
+    config = ExperimentConfig(
+        n_serves_per_side=run.n_serves_per_side,
+        n_samples=run.n_samples,
+        env_seed=run.env_seed,
+        m2_n_samples=run.m2_n_samples,
+        m2_seed=run.m2_seed,
+        total_timesteps=run.total_timesteps,
+        seeds=run.seeds,
+    )
     _LOG.debug("return=%s", config)
     return config
 
@@ -133,8 +132,8 @@ class ReturnEnv(gym.Env):
 
     - Observation: 6 floats in meters, player 1 `(x, y)`, player 2 `(x, y)`,
       and the serve landing `(x1, y1)`
-      - In v0 player 1 stays at `get_player1_xy()` and player 2 hits from the
-        serve landing, as in Milestone 2, so only the serve varies
+      - In v0 player 1 stays at `get_player1_xy()` and player 2 hits from
+        `compute_contact_point()`, as in Milestone 2, so only the serve varies
     - Action: a cell of `racket_scoring.make_target_grid()` over player 1's
       half; the return aims at its center
     - Transition: `compute_winner_probability()` with 1 sample, so a winner
@@ -152,6 +151,7 @@ class ReturnEnv(gym.Env):
         std_xy: Tuple[float, float] = _STD_DEFAULT_M,
         reaction_time_s: float = racket_params.DEFAULT_PLAYER.reaction_time_s,
         move_speed_mps: float = racket_params.DEFAULT_PLAYER.move_speed_mps,
+        return_params: Optional[rosfrsnrs0spu.ReturnParams] = None,
     ) -> None:
         """
         Build the grid of targets, the serve box, and the 2 spaces.
@@ -168,11 +168,14 @@ class ReturnEnv(gym.Env):
             meters
         :param reaction_time_s: reaction time `t_r` of player 1 in seconds
         :param move_speed_mps: running speed `v_p` of player 1 in m/s
+        :param return_params: where player 2 hits, and how long after the bounce
+            player 1 can still play the ball, by default `get_return_params()`
+            of the sport
         """
         _LOG.debug(
             hprint.to_str(
                 "sport.name grid_step_m ball_speed_mps std_xy reaction_time_s"
-                " move_speed_mps"
+                " move_speed_mps return_params"
             )
         )
         super().__init__()
@@ -201,18 +204,51 @@ class ReturnEnv(gym.Env):
         self.ball_speed_mps = ball_speed_mps
         self.reaction_time_s = reaction_time_s
         self.move_speed_mps = move_speed_mps
-        # Player 1, player 2, and the serve, each bounded by the court.
-        low = [-court.width_m / 2, -court.length_m / 2] * 3
-        high = [court.width_m / 2, court.length_m / 2] * 3
+        if return_params is None:
+            return_params = rosfrsnrs0spu.get_return_params(sport.name)
+        self.return_params = return_params
+        # Player 1, player 2, and the serve, each bounded by the court. Player 2
+        # can hit from outside the court, so their bounds also hold the contact
+        # points of the corners of the serve box, which are the extreme ones.
+        # They stay those of the court if player 2 hits from the serve landing:
+        # PPO rescales the observations by the bounds, so a change of the bounds
+        # changes the agents.
+        hitters = [
+            self.get_hitter_xy((x1, y1))
+            for x1 in (self.serve_box.x_min, self.serve_box.x_max)
+            for y1 in (self.serve_box.y_min, self.serve_box.y_max)
+        ]
+        court_low = [-court.width_m / 2, -court.length_m / 2]
+        court_high = [court.width_m / 2, court.length_m / 2]
+        hitter_low = np.minimum(court_low, np.min(hitters, axis=0))
+        hitter_high = np.maximum(court_high, np.max(hitters, axis=0))
+        low = [*court_low, *hitter_low, *court_low]
+        high = [*court_high, *hitter_high, *court_high]
         self.observation_space = gym.spaces.Box(
             np.array(low, dtype=np.float32),
             np.array(high, dtype=np.float32),
             dtype=np.float32,
         )
         self.action_space = gym.spaces.Discrete(len(self.targets))
-        # `reset()` sets the serve; `compute_winner_probability()` rejects this
-        # `nan` serve in a step before any reset.
+        # `reset()` sets the serve and where player 2 hits it;
+        # `compute_winner_probability()` rejects this `nan` point in a step
+        # before any reset.
         self._serve_xy = (np.nan, np.nan)
+        self._hitter_xy = (np.nan, np.nan)
+
+    def get_hitter_xy(
+        self, serve_xy: Tuple[float, float]
+    ) -> Tuple[float, float]:
+        """
+        Find where player 2 hits the return of a deuce serve.
+
+        :param serve_xy: serve landing `(x1, y1)`
+        :return: the contact point of `compute_contact_point()`
+        """
+        hitter_xy: Tuple[float, float] = rosfrsnrs0spu.compute_contact_point(
+            serve_xy, "deuce", self.return_params.contact_y_m, self.sport.court
+        )
+        return hitter_xy
 
     def _get_obs(self) -> np.ndarray:
         """
@@ -221,10 +257,9 @@ class ReturnEnv(gym.Env):
         :return: 6 floats, e.g., `[0.0, -11.885, -2.0, 3.0, -2.0, 3.0]` in
             tennis for a serve to `(-2.0, 3.0)`
         """
-        # In v0 player 2 hits from where the serve lands.
-        player2_xy = self._serve_xy
         obs: np.ndarray = np.array(
-            [*self.player1_xy, *player2_xy, *self._serve_xy], dtype=np.float32
+            [*self.player1_xy, *self._hitter_xy, *self._serve_xy],
+            dtype=np.float32,
         )
         return obs
 
@@ -262,6 +297,7 @@ class ReturnEnv(gym.Env):
             x1 = float(self.np_random.uniform(box.x_min, box.x_max))
             y1 = float(self.np_random.uniform(box.y_min, box.y_max))
         self._serve_xy = (x1, y1)
+        self._hitter_xy = self.get_hitter_xy(self._serve_xy)
         obs = self._get_obs()
         info: Dict[str, Any] = {}
         return obs, info
@@ -286,7 +322,7 @@ class ReturnEnv(gym.Env):
         # `self.np_random`. It uses its own `get_player1_xy()`, the same point
         # as the observation in v0.
         result = rosfrsnrs0spu.compute_winner_probability(
-            self._serve_xy,
+            self._hitter_xy,
             target_xy,
             self.std_xy,
             self.ball_speed_mps,
@@ -295,6 +331,8 @@ class ReturnEnv(gym.Env):
             self.sport.court,
             1,
             self.np_random,
+            t_b_s=self.return_params.t_b_s,
+            bounce_speed_ratio=self.return_params.bounce_speed_ratio,
         )
         reward = result["p_winner"]
         # With 1 sample, each fraction is 0 or 1.
@@ -414,7 +452,7 @@ def compute_m2_heatmap(
     _LOG.debug(hprint.to_str("serve_xy n_samples seed"))
     n_x, n_y = env.grid_size
     heatmap: pd.DataFrame = rosfrsnrs0spu.compute_winner_heatmap(
-        serve_xy,
+        env.get_hitter_xy(serve_xy),
         env.std_xy,
         env.ball_speed_mps,
         env.reaction_time_s,
@@ -424,6 +462,8 @@ def compute_m2_heatmap(
         n_y,
         n_samples,
         seed,
+        t_b_s=env.return_params.t_b_s,
+        bounce_speed_ratio=env.return_params.bounce_speed_ratio,
     )
     return heatmap
 
@@ -592,7 +632,7 @@ def evaluate_policy(
 
 # Greedy regret in points up to which a run passes with a tolerance; reported
 # next to the strict rule, not a pass condition.
-_TOLERANCE_POINTS = 1.0
+_TOLERANCE_POINTS = _CONFIG.notebook_06.tolerance_points
 
 
 def summarize_pass_rule(results: pd.DataFrame) -> pd.DataFrame:

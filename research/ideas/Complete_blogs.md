@@ -73,5 +73,12 @@
   - This is the result: 1-2 finished, reviewed blog posts ready to merge
     into `website/docs/blog/posts/`
 
+## Existing code
+
+- [`blog_to_substack.py`](/website/blog_to_substack.py):
+  converts a blog post for Substack
+- [`mark_blog_as_ready.py`](/website/mark_blog_as_ready.py):
+  marks a draft post as ready
+
 ## References
 - Author(s), _Title_. (Year)

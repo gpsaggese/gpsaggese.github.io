@@ -154,6 +154,11 @@
   - This is the result: a quantified estimate of the money lost to suboptimal
     decisions and of the factors behind it
 
+## Existing code
+
+- [`UmdTask672 project`](/class_project/msml610/Fall2026/projects/UmdTask672_Fall2026_CAASL_Causal_Analysis_of_Deal_or_No_Deal/):
+  student project on this idea
+
 ## References
 
 - Post, van den Assem, Baltussen, and Thaler, _Deal or No Deal? Decision Making

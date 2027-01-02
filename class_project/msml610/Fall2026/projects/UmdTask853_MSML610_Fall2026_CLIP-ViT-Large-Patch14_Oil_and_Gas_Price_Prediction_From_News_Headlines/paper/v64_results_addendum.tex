@@ -1,0 +1,96 @@
+% Insert inside the existing paper's Results section.
+% Requires graphicx (normally included by the course paper template).
+\subsection{V6.4: frozen numerical expert and gated CLIP residual}
+GeoEnergy V6.4 preserves the frozen CLIP text tower and the residual gate while
+replacing the numerical forecast with a V9 expanding-replay numerical expert.
+For asset $a$ and horizon $h$, the combined forecast takes the form
+\begin{equation}
+\widehat{y}_{t,h}^{(a)}=f_{\theta,a,h}(X_t)+
+\alpha_{t,h}^{(a)}g_{\phi,a,h}(Z_t),\quad
+0\leq\alpha_{t,h}^{(a)}\leq1.
+\end{equation}
+The final price estimate is
+\begin{equation}
+\widehat{P}_{t+h}^{(a)}=P_t^{(a)}
+\exp(\widehat{y}_{t,h}^{(a)}).
+\end{equation}
+Here the numerical predictions are shared by every news ablation. The semantic
+branch aggregates frozen CLIP headline vectors over five past windows, uses
+training-only PCA and fits a Ridge residual correction. The monthly gate is
+estimated on previously matured forecast errors. V6.4 is evaluated on common
+2024--2025 origins with outcomes maturing by the end of 2025.
+
+\begin{table*}[t]
+\centering
+\caption{Matched exploratory log-return RMSE. Positive gains indicate lower
+RMSE relative to the frozen V9 numerical expert. CLIP and combined gains are in
+percent. All horizons count observed quote sessions.}
+\label{tab:v64results}
+\small
+\begin{tabular}{lrrrrrrrr}
+\hline
+Asset & $h$ & $n$ & V9 & Counts & CLIP & Combined & CLIP gain & Comb. gain \\
+\hline
+Brent & 1 & 488 & 0.01825 & 0.01825 & 0.01825 & 0.01825 & +0.00 & +0.00 \\
+Brent & 5 & 484 & 0.04296 & 0.04296 & 0.04296 & 0.04296 & +0.00 & +0.00 \\
+Brent & 21 & 468 & 0.06654 & 0.06702 & 0.06654 & 0.06655 & +0.00 & -0.01 \\
+Brent & 63 & 426 & 0.08960 & 0.08960 & 0.08621 & 0.08959 & +3.79 & +0.02 \\
+Brent & 126 & 363 & 0.09992 & 0.10014 & 0.08669 & 0.09639 & +13.24 & +3.53 \\
+Brent & 252 & 237 & 0.18695 & 0.18709 & 0.18695 & 0.18695 & +0.00 & +0.00 \\
+Henry Hub & 1 & 488 & 0.12559 & 0.12559 & 0.12559 & 0.12559 & +0.00 & +0.00 \\
+Henry Hub & 5 & 484 & 0.16857 & 0.16855 & 0.16860 & 0.16854 & -0.02 & +0.02 \\
+Henry Hub & 21 & 468 & 0.23914 & 0.23814 & 0.23983 & 0.23870 & -0.29 & +0.18 \\
+Henry Hub & 63 & 426 & 0.34520 & 0.34349 & 0.34520 & 0.34653 & +0.00 & -0.38 \\
+Henry Hub & 126 & 363 & 0.38705 & 0.38705 & 0.38705 & 0.38705 & +0.00 & +0.00 \\
+Henry Hub & 252 & 237 & 0.39873 & 0.37090 & 0.36330 & 0.35135 & +8.89 & +11.88 \\
+WTI & 1 & 488 & 0.01885 & 0.01885 & 0.01885 & 0.01885 & +0.00 & +0.00 \\
+WTI & 5 & 484 & 0.04295 & 0.04295 & 0.04295 & 0.04295 & +0.00 & +0.00 \\
+WTI & 21 & 468 & 0.06510 & 0.06558 & 0.06510 & 0.06510 & +0.00 & +0.00 \\
+WTI & 63 & 426 & 0.09669 & 0.09669 & 0.09380 & 0.09669 & +2.99 & +0.00 \\
+WTI & 126 & 363 & 0.12258 & 0.12258 & 0.11048 & 0.12001 & +9.87 & +2.10 \\
+WTI & 252 & 237 & 0.19644 & 0.19516 & 0.19644 & 0.19644 & +0.00 & +0.00 \\
+\hline
+\end{tabular}
+\end{table*}
+
+The CLIP-only branch reduces Brent 126-session RMSE by 13.24\%
+(pointwise 95\% interval 6.38--19.14\%) and WTI 126-session RMSE by
+9.87\% (4.65--16.60\%). Brent at 63 sessions improves by 3.79\%
+(0.89--6.22\%). Henry Hub at 252 sessions improves by 11.88\% under the
+combined branch, but an interval is unavailable because fewer than two horizon-length
+blocks are available. At one session the news correction provides negligible gains.
+The combined branch and ungated corrections do not uniformly improve performance.
+Compared with the matched counts-only arm, 21-session CLIP-plus-counts gains are
+0.70\% for Brent (0.06--1.60\%) and 0.73\% for WTI (0.18--1.51\%).
+These are exploratory pointwise comparisons, not independently validated improvements.
+Repeated exploration and overlapping long-horizon outcomes limit inference.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/v64_forest.pdf}
+\caption{V6.4 paired RMSE reductions versus the numerical reference. Open markers
+indicate unavailable intervals. The full control comparison is supplied separately.}
+\label{fig:v64forest}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/v64_incremental_clip.pdf}
+\caption{Incremental semantic content measured against the matched counts-only
+branch. This comparison separates content from coverage volume.}
+\label{fig:v64incremental}
+\end{figure*}
+
+A descriptive large-move analysis defines the threshold from the 75th percentile
+of absolute returns with matured outcomes before 2024. At 63 sessions, WTI
+CLIP-only gains are 4.16\% for 29 large realized outcomes and 2.46\% for
+397 other outcomes; Brent gains are 4.32\% for 23 and 3.59\% for 403,
+respectively. At one session gains remain negligible. The subgroup depends on
+future realized returns and does not define a deployable event detector.
+Some longer-horizon groups are empty and no subgroup confidence intervals are claimed.
+
+All V6.4 values were recomputed from archived forecasts rather than independently
+retrained. Subsequent exploratory data-source expansion did not establish
+consistent improvement and is outside the frozen V6.4 protocol. The results do
+not demonstrate a causal news effect, prospective forecasting advantage, or
+state-of-the-art performance.

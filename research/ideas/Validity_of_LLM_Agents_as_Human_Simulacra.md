@@ -139,6 +139,11 @@
   - This is the result: a list of which prior conclusions are robust and which
     were artifacts of homogeneous agents
 
+## Existing code
+
+- [`UmdTask655 project`](/class_project/msml610/Fall2026/projects/UmdTask655_MSML610_Fall2026_Agentic_Analysis_of_Committee_vs_Authority/):
+  committee simulation that such agents would replace
+
 ## References
 
 - Argyle et al., _Out of One, Many: Using Language Models to Simulate Human

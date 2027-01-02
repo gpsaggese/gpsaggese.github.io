@@ -111,6 +111,13 @@ improvement
 - **Hybrid Architectures**: Test whether neuro-symbolic approaches (LLM +
   symbolic causal engine) scale reasoning better than pure scaling of LLMs
 
+## Existing code
+
+- [`UmdTask778 project`](/class_project/msml610/Fall2026/projects/UmdTask778_MSML610_Fall2026_Create_a_Small_Language_Model_for_Logic/):
+  math and logic models of six sizes, with evaluation scripts
+- [`llm_compare.py`](/helpers_root/dev_scripts_helpers/llms/llm_compare.py):
+  runs the same workload on several models
+
 ## References
 - Bubeck, S., et al. (2023). "Sparks of Artificial General Intelligence: Early
   experiments with GPT-4." arXiv preprint arXiv:2303.12712

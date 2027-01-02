@@ -229,13 +229,15 @@ _ = utils.cell1_1_plot_shot_widget(SPORT)
 # **Description**
 # - Inputs
 #   - `side`: deuce or ad, the side player 1 serves from, as in Cell 1.1
-#   - `x1`, `y1`: where the serve lands; player 2 returns from there
+#   - `x1`, `y1`: where the serve lands; player 2 hits the return behind their
+#     baseline, on the line of the serve
 #   - `std_x2`, `std_y2`: spread $\sigma_x$, $\sigma_y$ of the return, sideways and
 #     in depth, in meters
 #   - `ball_speed`: speed of the return along the ground, in m/s, from 5 m/s up to
 #     the sport's fastest ball
 #   - `t_r`: reaction time of player 1, in seconds
-#   - `v_p`: running speed of player 1, in m/s; 0 means that player 1 does not move
+#   - `v_p`: running speed of player 1, in m/s, 3 by default; 0 means that player 1
+#     does not move
 #   - `seed`: random seed of the Monte Carlo landing points
 #
 # - Panels
@@ -254,7 +256,8 @@ _ = utils.cell1_1_plot_shot_widget(SPORT)
 # Build the winner probability widget for `SPORT`.
 _ = utils.cell2_1_plot_winner_widget(SPORT)
 # Outcome: the side toggle and the sliders on top, then the map and the comments;
-# by default the best target is in the middle of player 1's half.
+# by default the best target is next to the middle of player 1's half in tennis, and
+# to the side in pickleball.
 
 # %% [markdown]
 # **Reading the output**
@@ -264,8 +267,8 @@ _ = utils.cell2_1_plot_winner_widget(SPORT)
 # - Player 1 reaches a landing point if they can run there before the ball lands:
 #   $$d \le v_p \cdot \max(0, T - t_r)$$
 #   - $d$ is the distance from player 1 to the landing point
-#   - $T$ is the flight time: the distance from $(x_1, y_1)$ to the landing point,
-#     divided by `ball_speed`
+#   - $T$ is the flight time: the distance from where player 2 hits the return to
+#     the landing point, divided by `ball_speed`
 # - The best region holds every cell within 2 standard errors of the highest
 #   $P(winner)$, and the star is the cell of the region closest to its middle
 #   - Many cells can tie: if every landing point is a winner, $P(winner) = 1$ and
@@ -275,39 +278,59 @@ _ = utils.cell2_1_plot_winner_widget(SPORT)
 #   explain it; they are not multiplied
 # - All cells use the same random draws, so two cells differ because of where they
 #   aim, not because of sampling noise
-# - The settings string lists every control, then the grid size and the samples
-#   per target: copy it from the line under the figure into the Gdoc, next to
-#   the figure, and set the controls to it to get the same numbers
+# - The settings string lists every control, then the grid size, the samples per
+#   target, and how the return is hit and played, which have no control: `contact_y`
+#   is the distance of player 2 from the net, and `t_b` and `c` are the time and the
+#   speed after the bounce
+# - Copy it from the line under the figure into the Gdoc, next to the figure, and set
+#   the controls to it to get the same numbers
 
 # %% [markdown]
 # **What we see**
-# - With the defaults the best return is the middle of player 1's half, not a spot
-#   near the lines
-#   - Player 1 covers only about 0.6 m in tennis: a return landing next to them
-#     flies about 15 m in 0.61 s at 25 m/s, so they run $1.5 \cdot (0.61 - 0.2)$,
-#     about 0.6 m (1.1 m in pickleball)
-#   - So $P(winner)$ is almost $P(in)$, except in a dip around player 1, and the
-#     middle keeps the most returns in
+# - Tennis: with the defaults the middle of player 1's half is best or tied
+#   - It loses at most 0.02 points of $P(winner)$ to the best target, over 2 seeds
+#     and 2 sample sizes (notebook 05, Cell 1.5)
+#   - The best region has 27 cells here, and fewer with more samples per target
+# - Pickleball: with the defaults the best return is to the side, not the middle
+#   - The middle loses 7.0 to 9.8 points to the best target, which is 1.4 m from the
+#     center line and 2.3 m from the net
+#   - Most of that loss comes from aiming short, and the model has no net to limit
+#     it, so the side is a result and the depth is not
+#   - With targets at least 3 m from the net, the side gains 4.7 to 7.5 points over
+#     the center line
+#   - It is not cross-court: the 2 sides differ by less than 1 point
+# - Why: player 1 covers more of the pickleball half
+#   - A return landing next to them flies about 25 m in 1.00 s in tennis, and 14 m in
+#     1.20 s in pickleball
+#   - So they run $3 \cdot (1.00 - 0.2)$, about 2.4 m, in tennis, and 3.0 m in
+#     pickleball
+#   - The middle of the half is 5.9 m from them in tennis, and 3.4 m in pickleball
+# - The speed of player 1, 3 m/s, is an assumption, and the loss of the middle
+#   depends on it
+#   - Pickleball: 0.6 to 0.7 points at 1.5 m/s, and 17.5 to 23.9 at 4 m/s
+#   - Tennis: at most 0.1 points up to 4 m/s
 
 # %% [markdown]
 # **Guided usage**
-# - Raise `v_p` from 1.5 to 6 m/s
-#   - Observe the dip around player 1 grow and turn red: in tennis the lowest cell
-#     falls from about 0.5 to under 0.1, while the best target stays near the
-#     middle of the half; in pickleball the best target moves just past the
-#     kitchen line
+# - Raise `v_p` from 3 to 6 m/s
+#   - Observe the red area around player 1 grow and the best region shrink
+#   - Tennis: the best target only moves from 5.2 to 4.4 m from the net, and its
+#     $P(winner)$ is still 1.00
+#   - Pickleball: it moves from 2.3 to 1.7 m from the net, and falls from 0.98 to
+#     0.87
 # - Lower `ball_speed` to 5 m/s
-#   - Observe player 1 reach far more returns, about 1 in 5 on average instead of
-#     under 1 in 20, and $P(winner)$ fall around player 1
+#   - Observe player 1 reach about 3 in 4 returns on average, instead of 1 in 12 in
+#     tennis and 1 in 4 in pickleball, and the best target move to the side and close
+#     to the net in both sports
 # - Raise `ball_speed` to its maximum
 #   - Observe no cell go down: in this model hitting as fast as possible always
 #     looks best; notebook 07 makes speed cost accuracy (#723)
 # - Raise `std_x2` and `std_y2` to 2 m
 #   - Observe the map fade, and the best $P(winner)$ fall with its $P(in)$: from
-#     1.00 to 0.95 in tennis, and from 0.996 to 0.76 in pickleball
+#     1.00 to 0.94 in tennis, and from 0.98 to 0.67 in pickleball
 # - Change `seed`
-#   - Observe each cell move by less than 3 standard errors, and the star move to
-#     another cell of the best region
+#   - Observe each cell move by less than 3 standard errors of the difference, and
+#     the star stay in place or move to another cell of the best region
 # - Switch `side` to ad, leaving `x1` where it is
 #   - Observe the fault of Cell 1.1: the map disappears, and the comments say why
 
@@ -321,7 +344,9 @@ _ = utils.cell2_1_plot_winner_widget(SPORT)
 #     line under the figure
 #   - Checks the serve with `check_serve()`; for a fault, draws it with
 #     `_draw_fault()` and stops there: no map
-#   - Otherwise computes the map with `compute_winner_heatmap()`, which calls
+#   - Otherwise finds where player 2 hits with `compute_contact_point()`, from the
+#     values of `get_return_params()`
+#   - Then computes the map with `compute_winner_heatmap()`, which calls
 #     `compute_winner_probability()` for each cell center of
 #     `racket_scoring.make_target_grid()`, with the same seed for every cell
 #   - For each target, `compute_winner_probability()` draws the landing points
@@ -343,9 +368,14 @@ _ = utils.cell2_1_plot_winner_widget(SPORT)
 # - $t_r$ and $v_p$ are constant
 #   - Player 1 reacts for $t_r$, then runs in a straight line at the speed $v_p$,
 #     with no acceleration
+# - Player 2 hits the return on the line of the serve, about 1 m behind their
+#   baseline (`contact_y_m` in `racket_config.yaml`), whatever the serve
+#   - The serve goes straight on after its bounce, and always gets there
+#   - The line starts where the server stands, 0.5 m from the center line
 # - Player 1 must reach the landing point by the time the ball lands
-#   - The bounce is ignored as a 3D effect: in a real rally player 1 can also play
-#     the ball after the bounce, which gives them more time
+#   - In a real rally player 1 can also play the ball after the bounce, which gives
+#     them more time: `second_bounce` in `racket_config.yaml` turns it on, and
+#     notebook 09 shows what it changes
 #   - The ball flies in a straight line at the constant `ball_speed`: no arc, no
 #     slowdown
 # - The spread of the return does not depend on the ball speed
@@ -357,3 +387,5 @@ _ = utils.cell2_1_plot_winner_widget(SPORT)
 # - Sideways and depth errors are independent, as in Part 1
 # - The map is a grid of 10 x 15 cells for tennis and 9 x 10 for pickleball, with
 #   5000 landing points per cell
+# - These are the settings of the model `pong`, the default. In `serve_landing`, the
+#   model of the paper, player 2 hits from where the serve lands and `v_p` is 1.5 m/s

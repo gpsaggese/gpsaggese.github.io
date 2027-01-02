@@ -19,6 +19,7 @@ import research.Noesis.checker.checker_models as rnochmod
 import research.Noesis.checker.checker_probe_schedule as rnochprsc
 import research.Noesis.checker.checker_store as rnochsto
 import research.Noesis.gateway.gateway_faults as rnogafau
+import research.Noesis.gateway.gateway_pilot as rnogapil
 import research.Noesis.gateway.gateway_providers as rnogapro
 import research.Noesis.gateway.gateway_request_log as rnogarelo
 import research.Noesis.gateway.gateway_routing as rnogarou
@@ -82,6 +83,7 @@ async def execute_probe(
     try:
         route = await rnogarou.resolve_internal_route(pool, contract_id)
         call = build_probe_call(route, canary, policy)
+        event_id = await rnogapil.reserve(pool, route, probe_id=probe_id)
         fault = faults.get(route.seller_id)
         result, injected = await rnogafau.call_with_fault(
             provider, route.provider_slug, call, fault
@@ -99,6 +101,7 @@ async def execute_probe(
             call,
             result,
             is_canary=True,
+            event_id=event_id,
             canary_id=canary.canary_id,
             canary_correct=correct,
             grader_version=measurer.version,
@@ -113,7 +116,7 @@ async def execute_probe(
             )
     except Exception as error:  # noqa: BLE001
         try:
-            await rnochsto.fail_probe(pool, probe_id, str(error))
+            await rnochsto.fail_probe(pool, probe_id, type(error).__name__)
         except Exception:  # noqa: BLE001
             _LOG.exception("Could not persist failure for probe %s", probe_id)
         raise
@@ -158,8 +161,8 @@ async def _claim_and_execute(
         )
         return execution, None
     except Exception as error:  # noqa: BLE001
-        message = "probe %s: %s" % (probe_id, error)
-        _LOG.exception("Could not execute %s", message)
+        message = "probe %s: %s" % (probe_id, type(error).__name__)
+        _LOG.error("Could not execute %s", message)
         return None, message
 
 

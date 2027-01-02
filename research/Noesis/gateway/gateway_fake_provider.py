@@ -14,6 +14,7 @@ from typing import Callable, Dict, List, Optional, Tuple
 
 import helpers.hdbg as hdbg
 import helpers.hprint as hprint
+
 import research.Noesis.gateway.gateway_providers as rnogapro
 
 _LOG = logging.getLogger(__name__)
@@ -56,6 +57,34 @@ class FakeBehavior:
     cost_usd: float = 0.00001
     # If not "", report this provider instead of `served_by`.
     impersonate: str = ""
+
+
+def _failure(
+    status: str,
+    latency_s: float,
+    *,
+    http_status: Optional[int] = None,
+    served_by: Optional[str] = None,
+    error: str = "",
+    known_free: bool = False,
+) -> rnogapro.ProviderResult:
+    """
+    Build a failure result with no answer and zero cost.
+    """
+    result = rnogapro.ProviderResult(
+        status=status,
+        text=None,
+        served_by=served_by,
+        model_served=None,
+        prompt_tokens=None,
+        completion_tokens=None,
+        cost_usd=0.0,
+        cost_reported=known_free,
+        latency_s=latency_s,
+        http_status=http_status,
+        error=error,
+    )
+    return result
 
 
 # #############################################################################
@@ -112,6 +141,7 @@ class FakeProvider:
                 0.0,
                 http_status=404,
                 error=f"unknown slug '{slug}'",
+                known_free=True,
             )
         hdbg.dassert_lte(0.0, behavior.fail_rate, "fail_rate must be in [0, 1]")
         latency_s = min(behavior.latency_s, request.timeout_s)
@@ -140,29 +170,3 @@ class FakeProvider:
             error=None,
         )
         return result
-
-
-def _failure(
-    status: str,
-    latency_s: float,
-    *,
-    http_status: Optional[int] = None,
-    served_by: Optional[str] = None,
-    error: str = "",
-) -> rnogapro.ProviderResult:
-    """
-    Build a failure result with no answer and zero cost.
-    """
-    result = rnogapro.ProviderResult(
-        status=status,
-        text=None,
-        served_by=served_by,
-        model_served=None,
-        prompt_tokens=None,
-        completion_tokens=None,
-        cost_usd=0.0,
-        latency_s=latency_s,
-        http_status=http_status,
-        error=error,
-    )
-    return result

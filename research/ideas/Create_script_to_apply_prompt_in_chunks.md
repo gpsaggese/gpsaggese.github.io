@@ -134,6 +134,16 @@
   - This is the result: evidence on whether independence can be relaxed
     safely, and what it costs
 
+## Existing code
+
+- [`for_loop_slides.py`](/class_scripts/for_loop_slides.py):
+  applies an LLM rule to slides in batches
+- [`llm_transform.py`](/helpers_root/dev_scripts_helpers/llms/llm_transform.py):
+  applies one LLM transformation to a file
+- [`cc_script.py`](/helpers_root/dev_scripts_helpers/ai/cc_script.py):
+  runs a list of prompts in sequence against Claude Code
+- [`cc_lint.py`](/helpers_root/linters2/cc_lint.py): lints files with Claude Code
+
 ## References
 
 - Khot et al., _Decomposed Prompting: A Modular Approach for Solving Complex

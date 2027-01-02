@@ -178,6 +178,13 @@
     Pareto exponent, plus a comparison table of how each allocation policy
     changes outcome inequality
 
+## Existing code
+
+- [`causal_success_utils.py`](/research/Causal_Analysis_of_Agent_Skill_And_Luck/causal_success_utils.py):
+  agent-based talent vs luck simulation and Bayesian fit
+- [`UmdTask200 project`](/class_project/msml610/Fall2025/projects/UmdTask200_Fall2025_A_Causal_Analysis_of_Success_in_Modern_Society/):
+  student project on this idea
+
 ## References
 
 - Author(s), _Title_. (Year)

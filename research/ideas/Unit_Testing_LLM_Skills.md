@@ -110,6 +110,13 @@
   - This is the result: a CI job that runs skill regression tests on every
     commit for the piloted skills, plus a judge-accuracy report
 
+## Existing code
+
+- [`hunit_test.py`](/helpers_root/helpers/hunit_test.py):
+  unit test framework with golden outcomes
+- [`cc_script.py`](/helpers_root/dev_scripts_helpers/ai/cc_script.py):
+  runs prompts against Claude Code from a script
+
 ## References
 
 - LangChain evaluation module: basic input/output evaluation for chains

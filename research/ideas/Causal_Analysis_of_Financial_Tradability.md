@@ -159,6 +159,13 @@
   - Implement a backtesting framework
   - Validate model performance across different time periods and market conditions
 
+## Existing code
+
+- [`Causal_Analysis_of_Financial_Tradability/`](/research/Causal_Analysis_of_Financial_Tradability/):
+  trading utilities and notebook on this idea
+- [`UmdTask733 project`](/class_project/msml610/Fall2026/projects/UmdTask733_MSML610_Fall2026_Causal_Analysis_of_Financial_Tradability/):
+  student project on this idea
+
 ## References
 
 - Krauss et al., _Deep Learning in Finance_, arXiv. (2022)

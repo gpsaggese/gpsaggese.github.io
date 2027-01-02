@@ -130,6 +130,13 @@
   - This is the result: a ranking of models by compliance at fixed $n$ and evidence
     on whether chunking recovers the isolation gap
 
+## Existing code
+
+- [`UmdTask882 project`](/class_project/msml610/Fall2026/projects/UmdTask882_MSML610_Fall2026_How_to_measure_LLM_compliance/):
+  student project on this idea
+- [`UmdTask784 project`](/class_project/msml610/Fall2026/projects/UmdTask784_MSML610_Fall2026_Benchmark_for_LLM_thoroughness/):
+  related benchmark with injection and checker code
+
 ## References
 
 - Qin et al., _InFoBench: Evaluating Instruction Following Ability in Large Language

@@ -30,6 +30,107 @@
 - The open research questions are in the Gdoc, under
   [Questions for GP](https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.a8h8vb8v4lq8#heading=h.xfydadrg3lvc)
 
+## 2026-12-29: The Pong Model as the Default (#1251)
+
+- **Issue**: [#1251](https://github.com/gpsaggese/gpsaggese.github.io/issues/1251):
+  make the "pong model" the default, where player 2 hits the return from behind the
+  baseline
+- **What was done**:
+  - 2 named models in `racket_config.yaml`: `pong`, the default, and `serve_landing`,
+    the model before, which is the one of the paper; `RACKET_MODEL` chooses
+  - `pong`: player 2 hits on the line of the serve, about 1 m behind the baseline,
+    and player 1 runs at 3 m/s instead of 1.5
+    - 3 m/s is a running speed chosen by GP: an assumption, with no source
+  - The play after the bounce is a switch of each model, off in both
+  - Notebook 05, Cell 1.5: what player 2 loses by aiming at the middle of the half,
+    in points, against `v_p`, the shortest target allowed, and the number of samples
+  - Notebook 05 marks a tie at 0 instead of a best target or a best serve
+  - Full runs of notebooks 05, 06, and 07, and their conclusions
+  - The saved outputs of notebooks 02, 06, and 07 are those of the new default
+- **Results**, against those of `serve_landing`:
+  - Tennis: the middle is still best or tied, and loses at most 0.02 points of
+    `P(winner)`, over 2 seeds and 2 sample sizes, and at most 0.1 up to 4 m/s; how
+    many cells tie depends on the number of samples
+  - Pickleball: aim to the side, not at the middle, which loses 7.0 to 9.8 points,
+    against at most 0.4 before
+    - The best target is 1.4 m from the center line and 2.3 m from the net
+    - Most of that loss comes from aiming short: at that depth the side gains only
+      1.0 to 1.6 points over the center line. The model has no net, so the side is a
+      result and the depth is not
+    - With targets at least 3 m from the net the side gains 4.7 to 7.5 points
+    - It is not cross-court: the 2 sides differ by less than 1 point; that result of
+      #1235 needs the bounce
+    - At 1.5 m/s the middle loses 0.6 to 0.7 points, and at 4 m/s 17.5 to 23.9
+  - The spread still matters most, but a slow ball is a close second, also at the
+    default speed of player 1
+  - The depth of the serve hardly matters, by about 2.3 points at most (3 seeds,
+    50,000 samples per target): player 2 always hits from the same distance to the
+    net, an assumption
+  - The reaction time matters with slow balls: up to 12.1 points in pickleball,
+    against 0.8 before
+  - PPO: 6 of 6 runs pass the strict rule, against 4 of 6, and 54 of 54 greedy cells
+    are in the best region, or 52 of 54 with 10 times the samples
+    - The expected regret is at most 0.4 points in tennis and 1.2 in pickleball
+    - The drift after about 100k steps was not tested
+  - Speed vs accuracy: a fast ball pays for longer. `a*` is 0.275 to 0.375 in
+    pickleball, or 0.225 to 0.425 over 3 seeds, and in tennis 0.15 to 0.275 with the
+    error from 5 seeds and 0.325 to 0.5 with the bound of the cells
+- **Why it changed**: the return flies farther, so player 1 has more time, and runs
+  faster; they cover 2.4 m in tennis and 3.0 m in pickleball before a return lands
+  next to them, against 0.6 m and 1.1 m
+- **Check**: `RACKET_MODEL=serve_landing` gives the same default maps, and the same
+  figures and tables of notebook 05 in the reduced run, as before
+- **Next**: the text and the figures of the paper, and the Gdoc; the multi-shot model
+  (#1232) and the app (#1233) start from this model
+  - Follow-up: the widget of notebook 01 still draws a star at a tie at 0
+
+## 2026-12-25: One YAML File for the Parameters (#1250)
+
+- **Issue**: [#1250](https://github.com/gpsaggese/gpsaggese.github.io/issues/1250):
+  the parameters were spread over `racket_params.py` and the utils of 4 notebooks,
+  and some were written in several places
+- **What was done**, with no change in any result:
+  - `racket_config.yaml`: each parameter with its value, unit, and source, or
+    "assumption"
+  - `racket_config.py` and `racket_config_loader.py`: frozen dataclasses and a strict
+    reader, which also checks that values that depend on each other agree, e.g., the
+    ends of the ball speed sweeps
+  - `racket_params.py` and the utils of notebooks 01, 05, 06, and 07 read the file;
+    a map of notebooks 05 and 07 is a `MapConfig`, and no longer a dictionary
+  - Notebook 05 builds its maps with `MapConfig`, and notebook 06 reads the policy and
+    the device of PPO from the file; its saved outputs did not change
+- **Check**: the results before and after are equal, bit by bit: the default maps,
+  the reduced runs of notebooks 05, 06 (with the PPO weights), and 07, the settings of
+  every map of the full runs of 05 and 07, and the 2 paper figures from the code
+- **Next**: `README.md` lists what is still outside the file; GP decides between the
+  dataclasses and the `Config` class of helpers
+
+## 2026-12-24: Sensitivity to the Bounce (#1235)
+
+- **Issue**: [#1235](https://github.com/gpsaggese/gpsaggese.github.io/issues/1235),
+  whether "aim for the middle" survives if player 1 can play the return after its
+  bounce, and if player 2 hits it from near the baseline
+- **What was done**:
+  - `notebooks/racket_sports_09_bounce_sensitivity.ipynb`, its paired `.py`, and
+    its utils, with tests; the default model and notebooks 01 to 07 do not change,
+    and without the bounce the maps are exactly those of notebook 01
+  - The sources of the realistic values, and what is an assumption, are in Cell
+    1.3 of the notebook
+- **Result**: at realistic values the middle is not among the best targets in
+  either sport, for any of the 9 deuce serves, except where every target ties at
+  about 0 (pickleball, `v_p` = 5 m/s, all of the time to the second bounce)
+  - With half of the time to the second bounce, `v_p` = 1.5 m/s, and both
+    additions, the center has a median `P(winner)` of 0.45 in tennis and 0.31 in
+    pickleball, against 1.00 and 0.97 for the best target
+  - At 1.5 m/s the best target wins almost always, which is not realistic; at 3 and 5
+    m/s the center falls further, so the result does not come from the slow player 1
+  - The best target is cross-court: about half way to the sideline in tennis,
+    about 1 m inside it in pickleball
+  - The bounce matters more than the contact point, which alone changes tennis very
+    little, but the 2 reinforce each other
+- **Next**: the 4 decisions for GP in the issue, first of all whether the bounce goes
+  into the default model; the multi-shot model (#1232) waits for that
+
 ## 2026-12-23: Puzzle App v1.0 for Tennis and Pickleball (#1233)
 
 - **Issue**: [#1233](https://github.com/gpsaggese/gpsaggese.github.io/issues/1233),

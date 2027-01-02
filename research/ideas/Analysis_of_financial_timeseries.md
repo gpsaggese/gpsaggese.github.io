@@ -16,3 +16,8 @@
 # Economic time series
 
 - Same analysis
+
+## Existing code
+
+- [`L06_01_auto_eda_utils.py`](/book_Modern_AI_for_Finance/tutorials/L06_auto_eda/L06_01_auto_eda_utils.py):
+  return computation, GARCH simulation, and data checks

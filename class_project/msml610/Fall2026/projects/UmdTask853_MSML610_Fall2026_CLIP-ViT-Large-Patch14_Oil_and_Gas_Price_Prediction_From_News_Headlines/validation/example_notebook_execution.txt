@@ -1,0 +1,2 @@
+[NbConvertApp] Converting notebook clip.example.ipynb to notebook
+[NbConvertApp] Writing 36912 bytes to clip.example.ipynb

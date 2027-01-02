@@ -65,6 +65,13 @@
   - This is the result: a script that updates a README whenever its source
     files change
 
+## Existing code
+
+- [`generate_script_catalog.py`](/helpers_root/dev_scripts_helpers/documentation/generate_script_catalog.py):
+  docstring-based catalog of the scripts
+- [`check_links.py`](/helpers_root/dev_scripts_helpers/documentation/check_links.py):
+  checks that the URLs in a file are reachable
+
 ## References
 
 - `helpers_root/.claude/skills/readme_dir.create/SKILL.md`
