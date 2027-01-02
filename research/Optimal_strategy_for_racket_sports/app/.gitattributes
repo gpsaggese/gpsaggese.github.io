@@ -1,0 +1,4 @@
+# The repo keeps every `*.html` file in Git LFS. The page of the app is source
+# code, so keep this one file as plain text: it can be reviewed in a diff, and it
+# works in a checkout without Git LFS.
+/index.html !filter !diff !merge text

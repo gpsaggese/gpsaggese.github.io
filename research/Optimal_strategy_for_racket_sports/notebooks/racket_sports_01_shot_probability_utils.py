@@ -667,13 +667,14 @@ def compute_winner_probability(
     *,
     t_b_s: float = 0.0,
     bounce_speed_ratio: float = DEFAULT_BOUNCE_SPEED_RATIO,
+    player1_xy: Optional[Tuple[float, float]] = None,
 ) -> Dict[str, float]:
     """
     Estimate the probability that player 2's return is a winner.
 
     Player 2 hits from `hitter_xy` and aims at `target_xy = (x2, y2)`; player 1
-    waits at `get_player1_xy()`. Each of the `n_samples` Gaussian landing points
-    of `sample_landings()` is checked for 2 things, on the same sample:
+    waits at `player1_xy`. Each of the `n_samples` Gaussian landing points of
+    `sample_landings()` is checked for 2 things, on the same sample:
     - In: it lands on player 1's half, `get_striker_half_region()`
     - Reached: player 1 gets there in time, with the sample's own flight time
       from `compute_flight_time()`
@@ -708,6 +709,10 @@ def compute_winner_probability(
         in seconds, e.g., 0.79; 0 if the point ends at the first bounce
     :param bounce_speed_ratio: speed of the ball after the bounce over the one
         before; it has no effect with `t_b_s = 0`
+    :param player1_xy: where player 1 waits, in meters, on their half
+        (`y <= 0`), e.g., `(1.8, -6.7)`, with or without `t_b_s`
+        - Default: the center of the baseline, `get_player1_xy()`, as agreed
+          with GP in #624; any other position is an extension (#1233)
     :return: probabilities estimated from the same samples:
         - "p_winner": fraction of samples that land in and are not reached
         - "p_winner_se": standard error of "p_winner",
@@ -721,7 +726,7 @@ def compute_winner_probability(
     _LOG.debug(
         hprint.to_str(
             "hitter_xy target_xy std_xy ball_speed_mps reaction_time_s "
-            "move_speed_mps n_samples t_b_s bounce_speed_ratio"
+            "move_speed_mps n_samples t_b_s bounce_speed_ratio player1_xy"
         )
     )
     # Player 2 hits from their own side, also from behind the baseline; the
@@ -743,7 +748,12 @@ def compute_winner_probability(
     is_in = region.contains(x, y)
     # Event 2, per sample: player 1 reaches the ball in time. The reach rules
     # live only in `compute_is_reached()` and `compute_meeting_time()`.
-    player1_xy = get_player1_xy(court)
+    if player1_xy is None:
+        player1_xy = get_player1_xy(court)
+    _dassert_point(player1_xy, "player1_xy")
+    hdbg.dassert_lte(
+        player1_xy[1], 0, "Player 1 must wait on their own half (y <= 0)"
+    )
     flight_time_s = compute_flight_time(hitter_xy, x, y, ball_speed_mps)
     if t_b_s == 0:
         # The point ends at the first bounce.
@@ -812,6 +822,7 @@ def compute_winner_heatmap(
     *,
     t_b_s: float = 0.0,
     bounce_speed_ratio: float = DEFAULT_BOUNCE_SPEED_RATIO,
+    player1_xy: Optional[Tuple[float, float]] = None,
 ) -> pd.DataFrame:
     """
     Compute the probability of a winner for every target of a grid over player
@@ -843,12 +854,17 @@ def compute_winner_heatmap(
         in seconds, e.g., 0.79; 0 if the point ends at the first bounce
     :param bounce_speed_ratio: speed of the ball after the bounce over the one
         before; it has no effect with `t_b_s = 0`
+    :param player1_xy: where player 1 waits, as in
+        `compute_winner_probability()`
+        - Default: the center of the baseline, `get_player1_xy()`
     :return: one row per target, in the grid order of `make_target_grid()`
         (`y` outer from the baseline, `x` inner), with the columns `cell_id`,
         `x_m`, `y_m` (the target), `x_min`, `x_max`, `y_min`, `y_max` (the
         cell), and `p_winner`, `p_winner_se`, `p_in`, `p_reached`
     """
-    _LOG.debug(hprint.to_str("hitter_xy std_xy n_x n_y n_samples seed t_b_s"))
+    _LOG.debug(
+        hprint.to_str("hitter_xy std_xy n_x n_y n_samples seed t_b_s player1_xy")
+    )
     # `make_target_grid()` checks only that the sizes are positive, and
     # `default_rng()` also accepts arrays and `None` as a seed.
     hdbg.dassert_isinstance(n_x, (int, np.integer), "n_x must be an integer")
@@ -874,6 +890,7 @@ def compute_winner_heatmap(
             rng,
             t_b_s=t_b_s,
             bounce_speed_ratio=bounce_speed_ratio,
+            player1_xy=player1_xy,
         )
         rows.append(result)
     # Same row order as `grid`, so the columns line up target by target.

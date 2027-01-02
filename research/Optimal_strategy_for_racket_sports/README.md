@@ -48,11 +48,12 @@ Modules are organized in layers, with each layer importing only from layers abov
 - One map is a `MapConfig` of the notebook 05 utils, and a sweep is a list of them,
   each built with `dataclasses.replace()`
 
-The file has 2 models of the return, and `model` names the one that runs:
+The file has 3 models of the return, and `model` names the one that runs:
 
 | Model | Player 1 runs at | Player 2 hits the return |
 |-------|------------------|--------------------------|
 | `pong`, the default | 3 m/s | On the line of the serve, about 1 m behind the baseline |
+| `pong_second_bounce`, the model of the puzzle app | 3 m/s; the app sets its own speed in each puzzle | As in `pong` |
 | `serve_landing`, the model of the paper | 1.5 m/s | From where the serve lands |
 
 - What changes with `pong` (notebook 05, Cells 1.5 and 4.2):
@@ -72,7 +73,8 @@ The file has 2 models of the return, and `model` names the one that runs:
     `RACKET_OUTPUT_DIR` below to the container: add `-e RACKET_MODEL` to
     `docker run`, or set it in the notebook before the imports
 - `second_bounce: true` in a model lets player 1 also meet the ball after its bounce,
-  for a time that comes from `bounce_restitution` and `bounce`; it is off in both
+  for a time that comes from `bounce_restitution` and `bounce`; it is on only in
+  `pong_second_bounce`, which neither the paper nor the notebooks use
 - A settings string with no `contact_y`, `t_b`, and `c` is a map of `serve_landing`,
   for example the ones of the Gdoc from before #1251
 - The full runs of notebooks 05 and 07 save the data of their figures next to the
@@ -96,6 +98,13 @@ These values are not in the file:
   - The maps that notebook 05 draws: `v_p` of 0, 1.5, 3, 4, and 6 m/s
   - The curves and the maps that notebook 07 draws: `a` of 0.5 and 1, and ball
     speeds of 0.5, 1, 1.5, and 2 times the default
+- The settings of the puzzle app:
+  - Of each puzzle, in `app/export_puzzles.py`: where the serve lands, the position
+    and the speed of player 1, and the spread and the speed of the return
+  - Of all the puzzles, in the same file: the seed, the shortest distance of the best
+    region from the net (3 m), and the limits between easy, medium, and hard
+  - In `app/index.html`: how far below the best cell a guess is still right (1 point)
+    or close (5 points)
 - The settings of PPO that stay at the defaults of stable-baselines3 2.9.2, and the
   rescaling of the observations to the range -1 to 1 in notebook 06
 - The middle serve of notebook 06, computed from the court and not rounded
@@ -116,6 +125,12 @@ The notebooks are in `notebooks/`, numbered in their logical order.
 | `racket_sports_06_rl_return.ipynb` | A one-shot RL env for the return of serve: the brute force through the env, Milestone 2 recomputed, and PPO learning the target; a reduced run by default (about 10 minutes), `RUN_FULL_SIMS` for the full run (about 1 hour); its pip cell installs `gymnasium`, `stable-baselines3`, and the CPU `torch` |
 | `racket_sports_07_speed_vs_accuracy.ipynb` | Speed vs accuracy: a spread that grows with the ball speed, the best ball speed as a band of tied speeds, what it is robust to, Proposition 1 with this spread, and the threshold `a*` above which hitting as hard as possible stops paying; a reduced run by default (about a minute and a half), `RUN_FULL_SIMS` for the full run, with the threshold (about 55 minutes) |
 | `racket_sports_09_bounce_sensitivity.ipynb` | Sensitivity study: whether "aim for the middle" survives if player 1 can play the return after its bounce and player 2 hits it from near the baseline, at realistic values and in a sweep of the time after the bounce, and where to aim instead; it always starts from the model `serve_landing` (1 to 4 minutes) |
+
+## Puzzle App
+
+- [`app/`](/research/Optimal_strategy_for_racket_sports/app/README.md): a page with
+  tennis and pickleball puzzles, where you guess the best target of a return and see
+  the `P(winner)` map
 
 ## Development
 

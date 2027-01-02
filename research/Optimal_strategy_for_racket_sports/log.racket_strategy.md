@@ -30,6 +30,29 @@
 - The open research questions are in the Gdoc, under
   [Questions for GP](https://docs.google.com/document/d/19KGM-1a9U5E7CrE4ltljYz7IVtMfNuRzrqgGkkuXUSQ/edit?tab=t.a8h8vb8v4lq8#heading=h.xfydadrg3lvc)
 
+## 2027-01-02: Puzzles with the Second Bounce (#1233)
+
+- **Issue**: [#1233](https://github.com/gpsaggese/gpsaggese.github.io/issues/1233)
+- **What was done**:
+  - New model `pong_second_bounce` in `racket_config.yaml`: `pong`, but player 1
+    can play the ball until its second bounce. Only the puzzle app uses it; the
+    default is still `pong`
+  - 20 tennis and 13 pickleball puzzles replace the 40 before. Player 2 hits from
+    behind the baseline, and player 1 waits on the baseline
+  - `app/export_puzzles.py` sorts them from easy to hard, and saves the difficulty
+    and where the serve landed
+  - The page shows the new model and the difficulty, has room for player 2 past the
+    sideline, and has a third answer, "close": at most 5 points below the best
+- **Why**: in real play, player 1 can hit the ball after its first bounce
+- **Our choice, which GP can change**: the second bounce in the app
+- **Results**:
+  - The best side is away from player 1 in 13 of the 14 tennis puzzles and in all 12
+    pickleball puzzles with player 1 off the center. So in pickleball the depth is
+    the real question
+  - The best target is still 3 to 6 m from the net in 11 of the 20 tennis puzzles and
+    in all 13 pickleball ones
+- **Check**: the default maps are the same as before, exactly
+
 ## 2026-12-29: The Pong Model as the Default (#1251)
 
 - **Issue**: [#1251](https://github.com/gpsaggese/gpsaggese.github.io/issues/1251):
@@ -130,6 +153,34 @@
     little, but the 2 reinforce each other
 - **Next**: the 4 decisions for GP in the issue, first of all whether the bounce goes
   into the default model; the multi-shot model (#1232) waits for that
+
+## 2026-12-23: Puzzle App v1.0 for Tennis and Pickleball (#1233)
+
+- **Issue**: [#1233](https://github.com/gpsaggese/gpsaggese.github.io/issues/1233),
+  from GP's meeting of 2026-12-17: an app like chess puzzles, where the user guesses
+  the best shot
+- **What was done**:
+  - `app/export_puzzles.py` writes 20 tennis and 20 pickleball puzzles to
+    `app/puzzles.json`, with the `P(winner)` maps and the best regions of notebook
+    01, and with tests
+  - `app/index.html`: the page, with no server code; `app/README.md` says how to run
+    it
+  - `player1_xy`, an optional argument of `compute_winner_probability()` and
+    `compute_winner_heatmap()`, so that player 1 can wait off the center of the
+    baseline; the default gives the same maps as before, exactly
+- **Extension beyond #624, pending GP**: half of the puzzles use `player1_xy`, while
+  #624 agreed on the center of the baseline
+- **Known limits**:
+  - `P(winner)` has no net, so the scenarios with a best region less than 3 m from the
+    net are left out
+  - `P(winner)` ignores the bounce, so in 28 of the 40 puzzles the best target is a
+    short ball that looks wrong to a player; the page says that it is a prototype.
+    The puzzles of 2027-01-02, above, have the second bounce
+- **Right answer**: the best region of the paper, or at most 1 point of `P(winner)`
+  below the best cell, since players cannot tell a smaller gap
+- **Next**: the net and the trajectory in `P(winner)` for v1.1, and the multi-turn
+  puzzles of [#1232](https://github.com/gpsaggese/gpsaggese.github.io/issues/1232),
+  which go in the `turns` list of the JSON
 
 ## 2026-11-21: Threshold of `a` for Speed vs Accuracy (#984)
 
